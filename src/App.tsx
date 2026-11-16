@@ -1,0 +1,298 @@
+import React, { useState, useMemo } from 'react';
+import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { DashboardView } from './pages/DashboardView';
+import { HealthRecordsView } from './pages/HealthRecordsView';
+import { AnalyticsView } from './pages/AnalyticsView';
+import { DoctorConsultationView } from './pages/DoctorConsultationView';
+import { UserProfileView } from './pages/UserProfileView';
+
+import { ExtractionReviewModal } from './components/ExtractionReviewModal';
+import { ReportViewerModal } from './components/ReportViewerModal';
+import { DoctorChatModal } from './components/DoctorChatModal';
+import { VideoConsultationModal } from './components/VideoConsultationModal';
+import { AppointmentSchedulerModal } from './components/AppointmentSchedulerModal';
+import { ParameterDetailModal } from './components/ParameterDetailModal';
+
+import {
+  demoUserProfile,
+  initialHealthParameters,
+  demoReportsList,
+} from './data/demoHealthData';
+import { demoDoctors, initialAppointments } from './data/demoDoctors';
+import {
+  calculateSummaryMetrics,
+  generateAIRiskAnalysis,
+  generateHealthRecommendations,
+} from './services/healthAnalysis';
+import { ExtractedReportResult } from './services/reportExtraction';
+import { HealthParameter, HealthReport, UserProfile } from './types/health';
+import { Doctor, Appointment } from './types/doctor';
+
+export function App() {
+  // Navigation State
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile'>('dashboard');
+
+  // Application Data State
+  const [user, setUser] = useState<UserProfile>(demoUserProfile);
+  const [reports, setReports] = useState<HealthReport[]>(demoReportsList);
+  const [activeReportId, setActiveReportId] = useState<string>('rep_001');
+  const [parameters, setParameters] = useState<HealthParameter[]>(initialHealthParameters);
+  const [doctors] = useState<Doctor[]>(demoDoctors);
+  const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
+
+  // Modals State
+  const [extractionModalOpen, setExtractionModalOpen] = useState(false);
+  const [currentExtractionResult, setCurrentExtractionResult] = useState<ExtractedReportResult | null>(null);
+
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [selectedReportForPreview, setSelectedReportForPreview] = useState<HealthReport | null>(reports[0]);
+
+  const [chatModalOpen, setChatModalOpen] = useState(false);
+  const [activeChatDoctor, setActiveChatDoctor] = useState<Doctor | null>(null);
+
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [activeVideoDoctor, setActiveVideoDoctor] = useState<Doctor | null>(null);
+
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [activeBookingDoctor, setActiveBookingDoctor] = useState<Doctor | null>(null);
+
+  const [paramDetailModalOpen, setParamDetailModalOpen] = useState(false);
+  const [selectedParamForDetail, setSelectedParamForDetail] = useState<HealthParameter | null>(null);
+
+  // Dynamically calculate clinical metrics & risks
+  const metrics = useMemo(() => calculateSummaryMetrics(parameters), [parameters]);
+  const risks = useMemo(() => generateAIRiskAnalysis(parameters), [parameters]);
+  const recommendations = useMemo(() => generateHealthRecommendations(), [parameters]);
+
+  // Current active report
+  const activeReport = useMemo(
+    () => reports.find((r) => r.id === activeReportId) || reports[0] || null,
+    [reports, activeReportId]
+  );
+
+  // Handlers
+  const handleSelectReport = (reportId: string) => {
+    setActiveReportId(reportId);
+    const selected = reports.find((r) => r.id === reportId);
+    if (selected && selected.parameters.length > 0) {
+      setParameters(selected.parameters);
+    }
+  };
+
+  const handleReportExtracted = (result: ExtractedReportResult) => {
+    setCurrentExtractionResult(result);
+    setExtractionModalOpen(true);
+  };
+
+  const handleSaveExtractedParameters = (report: HealthReport, newParams: HealthParameter[]) => {
+    setReports((prev) => [report, ...prev]);
+    setActiveReportId(report.id);
+    setParameters(newParams);
+  };
+
+  const handleDeleteReport = (reportId: string) => {
+    setReports((prev) => prev.filter((r) => r.id !== reportId));
+    if (activeReportId === reportId && reports.length > 1) {
+      const nextRep = reports.find((r) => r.id !== reportId);
+      if (nextRep) {
+        setActiveReportId(nextRep.id);
+        setParameters(nextRep.parameters);
+      }
+    }
+  };
+
+  const handlePreviewReport = (report: HealthReport) => {
+    setSelectedReportForPreview(report);
+    setPreviewModalOpen(true);
+  };
+
+  const handleAddOrUpdateParameters = (newParams: HealthParameter[]) => {
+    setParameters((prev) => {
+      const existingMap = new Map(prev.map((p) => [p.name.toLowerCase(), p]));
+      newParams.forEach((np) => {
+        existingMap.set(np.name.toLowerCase(), np);
+      });
+      return Array.from(existingMap.values());
+    });
+  };
+
+  const handleClickParameterDetails = (param: HealthParameter) => {
+    setSelectedParamForDetail(param);
+    setParamDetailModalOpen(true);
+  };
+
+  const handleOpenDoctorChat = (doctor?: Doctor) => {
+    setActiveChatDoctor(doctor || doctors[0]);
+    setChatModalOpen(true);
+  };
+
+  const handleOpenVideo = (doctor?: Doctor) => {
+    setActiveVideoDoctor(doctor || doctors[0]);
+    setVideoModalOpen(true);
+  };
+
+  const handleOpenBooking = (doctor?: Doctor) => {
+    setActiveBookingDoctor(doctor || doctors[0]);
+    setBookingModalOpen(true);
+  };
+
+  const handleBookAppointment = (appointment: Appointment) => {
+    setAppointments((prev) => [appointment, ...prev]);
+  };
+
+  const handleConsultDoctorFromParam = (param: HealthParameter) => {
+    // If it's a cardiology parameter -> Dr. Khan, diabetes -> Dr. Mehta, etc.
+    const isEndo = param.category === 'vitamins' || param.category === 'blood_sugar';
+    const chosenDoc = isEndo ? doctors[1] || doctors[0] : doctors[0];
+    handleOpenDoctorChat(chosenDoc);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-8 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+      {/* Interactive Top Navigation Bar */}
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        user={user}
+        metrics={metrics}
+        parameters={parameters}
+        risks={risks}
+        onOpenBooking={() => handleOpenBooking()}
+      />
+
+      {/* Main View Display */}
+      <main className="flex-1">
+        {activeTab === 'dashboard' && (
+          <DashboardView
+            reports={reports}
+            activeReportId={activeReportId}
+            parameters={parameters}
+            metrics={metrics}
+            risks={risks}
+            recommendations={recommendations}
+            doctors={doctors}
+            userName={user.name}
+            onSelectReport={handleSelectReport}
+            onReportExtracted={handleReportExtracted}
+            onPreviewReport={handlePreviewReport}
+            onDeleteReport={handleDeleteReport}
+            onAddOrUpdateParameters={handleAddOrUpdateParameters}
+            onClickParameterDetails={handleClickParameterDetails}
+            onOpenDoctorChat={handleOpenDoctorChat}
+            onOpenVideo={handleOpenVideo}
+            onOpenBooking={handleOpenBooking}
+          />
+        )}
+
+        {activeTab === 'records' && (
+          <HealthRecordsView
+            reports={reports}
+            parameters={parameters}
+            user={user}
+            metrics={metrics}
+            risks={risks}
+            activeReportId={activeReportId}
+            onPreviewReport={handlePreviewReport}
+            onDeleteReport={handleDeleteReport}
+            onSelectReport={handleSelectReport}
+          />
+        )}
+
+        {activeTab === 'analytics' && (
+          <AnalyticsView
+            parameters={parameters}
+            reports={reports}
+            metrics={metrics}
+          />
+        )}
+
+        {activeTab === 'doctors' && (
+          <DoctorConsultationView
+            doctors={doctors}
+            appointments={appointments}
+            onOpenDoctorChat={handleOpenDoctorChat}
+            onOpenVideo={handleOpenVideo}
+            onOpenBooking={handleOpenBooking}
+          />
+        )}
+
+        {activeTab === 'profile' && (
+          <UserProfileView
+            user={user}
+            reports={reports}
+            appointments={appointments}
+            onUpdateUser={setUser}
+          />
+        )}
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
+
+      {/* ======================================================== */}
+      {/* MODAL DIALOGS */}
+      {/* ======================================================== */}
+
+      {/* 1. Extraction Review Modal */}
+      <ExtractionReviewModal
+        extractionResult={currentExtractionResult}
+        isOpen={extractionModalOpen}
+        onClose={() => setExtractionModalOpen(false)}
+        onSaveParameters={handleSaveExtractedParameters}
+      />
+
+      {/* 2. Original Report PDF Viewer Modal */}
+      <ReportViewerModal
+        report={selectedReportForPreview}
+        user={user}
+        metrics={metrics}
+        risks={risks}
+        isOpen={previewModalOpen}
+        onClose={() => setPreviewModalOpen(false)}
+      />
+
+      {/* 3. Live Doctor Chat Modal */}
+      <DoctorChatModal
+        doctor={activeChatDoctor}
+        activeReport={activeReport}
+        isOpen={chatModalOpen}
+        onClose={() => setChatModalOpen(false)}
+        onStartVideo={handleOpenVideo}
+        onOpenBooking={handleOpenBooking}
+      />
+
+      {/* 4. Live Video Consultation Simulation Modal */}
+      <VideoConsultationModal
+        doctor={activeVideoDoctor}
+        activeReport={activeReport}
+        parameters={parameters}
+        isOpen={videoModalOpen}
+        onClose={() => setVideoModalOpen(false)}
+      />
+
+      {/* 5. Telehealth Booking & Appointment Scheduler Modal */}
+      <AppointmentSchedulerModal
+        doctors={doctors}
+        selectedDoctor={activeBookingDoctor}
+        activeReport={activeReport}
+        isOpen={bookingModalOpen}
+        onClose={() => setBookingModalOpen(false)}
+        onBookAppointment={handleBookAppointment}
+      />
+
+      {/* 6. Parameter Clinical Drilldown Details Modal */}
+      <ParameterDetailModal
+        parameter={selectedParamForDetail}
+        isOpen={paramDetailModalOpen}
+        onClose={() => setParamDetailModalOpen(false)}
+        onConsultDoctor={handleConsultDoctorFromParam}
+      />
+    </div>
+  );
+}
+
+export default App;
