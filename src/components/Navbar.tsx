@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-xs">
-      <div className="max-w-[1580px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1720px] w-full mx-auto px-3 sm:px-5 lg:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo & Tagline */}
           <div className="flex items-center gap-3">
@@ -83,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-lg text-slate-900 tracking-tight">MediMind</span>
+                  <span className="font-extrabold text-xl text-slate-900 tracking-tight">MediMind</span>
                   <span className="text-xs font-bold px-1.5 py-0.5 rounded-sm bg-blue-100 text-blue-700 tracking-wide">
                     AI
                   </span>
@@ -96,10 +96,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Center Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70">
+          <nav className="hidden md:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/70">
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 text-[14.5px] font-bold rounded-lg transition-all ${
                 activeTab === 'dashboard'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -111,7 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => setActiveTab('records')}
-              className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 text-[14.5px] font-bold rounded-lg transition-all ${
                 activeTab === 'records'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -123,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => setActiveTab('analytics')}
-              className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 text-[14.5px] font-bold rounded-lg transition-all ${
                 activeTab === 'analytics'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => setActiveTab('doctors')}
-              className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 text-[14.5px] font-bold rounded-lg transition-all ${
                 activeTab === 'doctors'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -147,12 +147,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Action Icons & User Profile */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5">
+          <div className="flex items-center gap-3">
             {/* Download Summary PDF Button */}
             <button
               onClick={handleExportPDF}
               title="Download Health Summary PDF"
-              className="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors"
+              className="hidden lg:flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-2xs transition-colors"
             >
               <Download className="w-4 h-4 text-blue-600" />
               <span>Export PDF</span>
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="How MediMind AI works"
               className="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
             >
-              <HelpCircle className="w-4 h-4" />
+              <HelpCircle className="w-4.5 h-4.5" />
             </button>
 
             {/* Notification Bell with Badge */}
@@ -174,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="relative p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
                 title="Notifications"
               >
-                <Bell className="w-4 h-4" />
+                <Bell className="w-4.5 h-4.5" />
                 <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
               </button>
 
@@ -231,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
                     <button
                       onClick={onOpenBooking}
-                      className="text-blue-600 font-semibold hover:underline flex items-center gap-1.5"
+                      className="text-blue-600 font-bold hover:underline flex items-center gap-1.5"
                     >
                       <Calendar className="w-3.5 h-3.5" /> Book Telehealth
                     </button>

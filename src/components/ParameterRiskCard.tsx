@@ -69,11 +69,11 @@ export const ParameterRiskCard: React.FC<ParameterRiskCardProps> = ({
     >
       {/* Top row: Name + Badge */}
       <div className="flex items-start justify-between gap-2 mb-2">
-        <h3 className="font-bold text-slate-900 text-[15px] tracking-tight group-hover:text-blue-600 transition-colors">
+        <h3 className="font-extrabold text-slate-900 text-base tracking-tight group-hover:text-blue-600 transition-colors">
           {name}
         </h3>
         <span
-          className={`px-3 py-0.5 rounded-full text-xs font-bold tracking-wide shrink-0 ${badgeClass}`}
+          className={`px-3 py-1 rounded-full text-[13px] font-extrabold tracking-wide shrink-0 ${badgeClass}`}
         >
           {statusLabel || (isHighRisk ? 'Critical' : isModerateRisk ? 'Attention' : 'Optimal')}
         </span>
@@ -81,14 +81,14 @@ export const ParameterRiskCard: React.FC<ParameterRiskCardProps> = ({
 
       {/* Big measured value & unit */}
       <div className="flex items-baseline gap-2 my-2">
-        <span className={`text-3xl font-black tracking-tight ${valueColorClass}`}>
+        <span className={`text-4xl font-black tracking-tight ${valueColorClass}`}>
           {value}
         </span>
-        <span className="text-sm font-bold text-slate-500">{unit}</span>
+        <span className="text-base font-bold text-slate-500">{unit}</span>
       </div>
 
       {/* Clinical Desired / Reference Range Note */}
-      <p className="text-[13px] text-slate-700 mt-2 leading-relaxed">
+      <p className="text-sm text-slate-700 mt-2 leading-relaxed font-medium">
         {desiredLevelText ||
           (referenceRange.text
             ? `Laboratory reference target: ${referenceRange.text}`
@@ -116,9 +116,9 @@ export const ParameterRiskCard: React.FC<ParameterRiskCardProps> = ({
         </div>
 
         {/* Marker & Range labels */}
-        <div className="flex justify-between items-center text-xs text-slate-500 mt-1.5 font-semibold">
+        <div className="flex justify-between items-center text-[13px] text-slate-500 mt-2 font-bold">
           <span>Lower limit</span>
-          <span className="text-slate-700 font-bold">
+          <span className="text-slate-800 font-extrabold">
             {referenceRange.text || 'Normal Zone'}
           </span>
           <span>Upper limit</span>
@@ -126,12 +126,12 @@ export const ParameterRiskCard: React.FC<ParameterRiskCardProps> = ({
       </div>
 
       {/* Explanatory footnote */}
-      <p className="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+      <p className="text-[13px] text-slate-500 mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between font-normal">
         <span className="truncate pr-1">
           {notes || 'Bars compare your results with reference thresholds, not percentage of deficiency.'}
         </span>
-        <span className="text-blue-600 font-bold text-xs shrink-0 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-          Details <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-blue-600 font-bold text-sm shrink-0 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+          Details <ChevronRight className="w-4 h-4" />
         </span>
       </p>
     </div>

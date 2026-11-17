@@ -62,7 +62,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const remainingParams = parameters.slice(6);
 
   return (
-    <div className="max-w-[1580px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div className="max-w-[1720px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-5">
       {/* Welcome Banner */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/90 gap-3">
         <div>
@@ -74,7 +74,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Live Analysis
             </span>
           </div>
-          <p className="text-sm sm:text-[15px] text-slate-600 mt-1">
+          <p className="text-sm sm:text-base text-slate-600 mt-1">
             Real-time biometric evaluation, AI-assisted risk detection & direct clinical consults.
           </p>
         </div>
@@ -82,9 +82,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             onClick={() => onOpenBooking()}
-            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all active:scale-[0.99]"
+            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all active:scale-[0.99]"
           >
-            <Stethoscope className="w-4 h-4" />
+            <Stethoscope className="w-4.5 h-4.5" />
             Connect with Doctor
           </button>
         </div>
@@ -95,7 +95,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* ======================================================== */}
         {/* LEFT COLUMN: MY HEALTH DATA (Col span 3) */}
         {/* ======================================================== */}
-        <div className="lg:col-span-3 space-y-4">
+        <div className="lg:col-span-3 space-y-4.5">
           <div className="flex items-center gap-2 mb-1 px-1">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
             <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
@@ -147,7 +147,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {spotlightParams.map((param) => (
                 <ParameterRiskCard
                   key={param.id}
@@ -159,15 +159,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             {/* Collapsible / expandable remaining parameters */}
             {remainingParams.length > 0 && (
-              <div className="mt-3.5">
-                <details className="group border border-slate-200 rounded-2xl bg-white p-3.5 text-xs">
+              <div className="mt-4">
+                <details className="group border border-slate-200 rounded-2xl bg-white p-4 text-xs">
                   <summary className="font-bold text-slate-800 text-xs cursor-pointer list-none flex items-center justify-between">
                     <span>View Additional Extracted Biomarkers ({remainingParams.length})</span>
                     <span className="text-blue-600 font-bold group-open:rotate-180 transition-transform">
                       ▼
                     </span>
                   </summary>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3 pt-3 border-t border-slate-100">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-slate-100">
                     {remainingParams.map((param) => (
                       <ParameterRiskCard
                         key={param.id}
