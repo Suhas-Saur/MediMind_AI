@@ -22,6 +22,44 @@ export function getAIResponse(
 
   const abnormalParams = parameters.filter(p => p.riskLevel !== 'normal');
 
+  // Handle empty state before report upload
+  if (parameters.length === 0) {
+    if (q.includes('extract') || q.includes('support') || q.includes('parameter') || q.includes('biomarker') || q.includes('range')) {
+      return {
+        text: `MediMind AI extracts and analyzes comprehensive clinical biomarkers including:\n\n` +
+          `• **Micronutrients & Vitamins:** Vitamin D (25-OH), Vitamin B12 (Cobalamin), Iron, Ferritin\n` +
+          `• **Glycemic Regulation:** Fasting Blood Sugar (FBS), Postprandial Blood Sugar (PPBS), HbA1c, Random Glucose\n` +
+          `• **Blood Pressure & Cardiac:** Systolic, Diastolic, Heart Rate, Pulse Pressure\n` +
+          `• **Lipid Profile:** Total Cholesterol, HDL, LDL, Triglycerides\n` +
+          `• **Renal, Liver & Thyroid:** Serum Creatinine, Blood Urea Nitrogen (BUN), TSH, Haemoglobin\n\n` +
+          `Upload a diagnostic report (PDF/JPG) on the left or click **"Load Demo Report"** to calibrate your dashboard.`,
+        suggestedActions: [
+          { label: 'Connect with Doctor', action: 'open_booking' },
+        ],
+      };
+    }
+    if (q.includes('how') || q.includes('work') || q.includes('engine') || q.includes('risk') || q.includes('ai')) {
+      return {
+        text: `Here is how MediMind AI's clinical intelligence engine works:\n\n` +
+          `1. **OCR & Multi-format Extraction:** We ingest multi-page PDFs, scans, and photos, isolating numerical values, assay units, and lab-specific reference intervals.\n` +
+          `2. **Biomarker Standardization:** Results are mapped to clinical reference zones (Normal, Borderline Attention, High Concern) and visualized with uniform 3-zone range bars.\n` +
+          `3. **Algorithmic Risk Pattern Detection:** Correlated abnormalities (e.g. elevated HbA1c + elevated FBS) trigger clinical risk predictions (e.g. prediabetes screening).\n` +
+          `4. **Physician Collaboration:** Direct telehealth integration with qualified specialists for verified medical treatment plans.`,
+        suggestedActions: [
+          { label: 'Schedule Doctor Review', action: 'open_booking' },
+        ],
+      };
+    }
+    return {
+      text: `Hello ${userName}! No health reports are loaded in your dashboard yet. Once you upload a diagnostic blood panel on the left (or click "Load Demo Report" above), I will provide real-time risk predictions, tailored diet protocols, and answers grounded in your specific lab values.`,
+      suggestedActions: [
+        { label: 'What parameters can you extract?', action: 'ask_supported' },
+        { label: 'How does AI risk analysis work?', action: 'ask_how_it_works' },
+        { label: 'Connect with Doctor', action: 'open_booking' },
+      ],
+    };
+  }
+
   // 1. Summary of report
   if (q.includes('summarize') || q.includes('summary') || q.includes('overall') || q.includes('overview')) {
     let summaryText = `Based on your latest uploaded health report, here is an executive medical summary for ${userName}:\n\n`;

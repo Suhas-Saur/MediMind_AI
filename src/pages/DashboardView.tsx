@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { HealthReport, HealthParameter, AIHealthRisk, HealthRecommendation, SummaryMetrics } from '../types/health';
 import { Doctor } from '../types/doctor';
 import { ReportUploader } from '../components/ReportUploader';
@@ -11,11 +11,12 @@ import { DoctorVerifiedRecommendations } from '../components/DoctorVerifiedRecom
 import { AIChatbot } from '../components/AIChatbot';
 import { DoctorConnect } from '../components/DoctorConnect';
 import { ExtractedReportResult } from '../services/reportExtraction';
-import { Stethoscope } from 'lucide-react';
+import { emptyBaselineParameters } from '../data/demoHealthData';
+import { Stethoscope, Sparkles, RotateCcw, Filter, CheckCircle2 } from 'lucide-react';
 
 interface DashboardViewProps {
   reports: HealthReport[];
-  activeReportId?: string;
+  activeReportId?: string | null;
   parameters: HealthParameter[];
   metrics: SummaryMetrics;
   risks: AIHealthRisk[];
@@ -31,6 +32,8 @@ interface DashboardViewProps {
   onOpenDoctorChat: (doctor?: Doctor) => void;
   onOpenVideo: (doctor?: Doctor) => void;
   onOpenBooking: (doctor?: Doctor) => void;
+  onLoadDemoReport?: () => void;
+  onClearDashboard?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -51,42 +54,113 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenDoctorChat,
   onOpenVideo,
   onOpenBooking,
+  onLoadDemoReport,
+  onClearDashboard,
 }) => {
   const recommendationsRef = useRef<HTMLDivElement>(null);
+  const [paramCategoryFilter, setParamCategoryFilter] = useState<'all' | 'vitamins' | 'blood_sugar' | 'blood_pressure' | 'lipids' | 'renal_thyroid'>('all');
+
+  const isEmpty = parameters.length === 0;
 
   const handleScrollToRecommendations = () => {
     recommendationsRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const spotlightParams = parameters.slice(0, 6);
-  const remainingParams = parameters.slice(6);
+  // Filter parameters based on selected category tab
+  const getFilteredParameters = (): HealthParameter[] => {
+    if (isEmpty) {
+      return emptyBaselineParameters;
+    }
+    if (paramCategoryFilter === 'all') {
+      return parameters;
+    }
+    if (paramCategoryFilter === 'vitamins') {
+      return parameters.filter((p) => p.category === 'vitamins');
+    }
+    if (paramCategoryFilter === 'blood_sugar') {
+      return parameters.filter((p) => p.category === 'blood_sugar');
+    }
+    if (paramCategoryFilter === 'blood_pressure') {
+      return parameters.filter((p) => p.category === 'blood_pressure');
+    }
+    if (paramCategoryFilter === 'lipids') {
+      return parameters.filter((p) => p.category === 'lipids');
+    }
+    if (paramCategoryFilter === 'renal_thyroid') {
+      return parameters.filter(
+        (p) => p.category === 'renal' || p.category === 'thyroid' || p.category === 'cbc' || p.category === 'other'
+      );
+    }
+    return parameters;
+  };
+
+  const displayParams = getFilteredParameters();
 
   return (
-    <div className="max-w-[1720px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-5">
+    <div className="max-w-[1780px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
       {/* Welcome Banner */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/90 gap-3">
+      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-200/90 gap-3.5">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Health Intelligence Dashboard
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
-              Live Analysis
-            </span>
+            {isEmpty ? (
+              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
+                Awaiting Data Upload
+              </span>
+            ) : (
+              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700">
+                Live Analysis ({parameters.length} Biomarkers)
+              </span>
+            )}
           </div>
-          <p className="text-sm sm:text-base text-slate-600 mt-1">
+          <p className="text-[14.5px] text-slate-600 mt-1">
             Real-time biometric evaluation, AI-assisted risk detection & direct clinical consults.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            onClick={() => onOpenBooking()}
-            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all active:scale-[0.99]"
-          >
-            <Stethoscope className="w-4.5 h-4.5" />
-            Connect with Doctor
-          </button>
+        {/* Action Controls */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          {isEmpty ? (
+            <>
+              {onLoadDemoReport && (
+                <button
+                  onClick={onLoadDemoReport}
+                  className="px-4.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[13.5px] shadow-sm flex items-center gap-2 transition-all active:scale-[0.99]"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Load Demo Report (Oct 2026 Panel)
+                </button>
+              )}
+              <button
+                onClick={() => onOpenBooking()}
+                className="px-4.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[13.5px] flex items-center gap-2 transition-all"
+              >
+                <Stethoscope className="w-4 h-4" />
+                Connect with Doctor
+              </button>
+            </>
+          ) : (
+            <>
+              {onClearDashboard && (
+                <button
+                  onClick={onClearDashboard}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[13.5px] flex items-center gap-2 transition-all"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Clear Dashboard (Empty State)
+                </button>
+              )}
+              <button
+                onClick={() => onOpenBooking()}
+                className="px-4.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[13.5px] shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all active:scale-[0.99]"
+              >
+                <Stethoscope className="w-4 h-4" />
+                Connect with Doctor
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -98,7 +172,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-3 space-y-4.5">
           <div className="flex items-center gap-2 mb-1 px-1">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+            <span className="text-[13px] font-extrabold text-slate-700 uppercase tracking-wider">
               1. My Health Data
             </span>
           </div>
@@ -106,7 +180,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Section A & B: Report Upload & Auto Parameter Extraction */}
           <ReportUploader
             reports={reports}
-            activeReportId={activeReportId}
+            activeReportId={activeReportId || undefined}
             onSelectReport={onSelectReport}
             onReportExtracted={onReportExtracted}
             onPreviewReport={onPreviewReport}
@@ -123,32 +197,129 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-6 space-y-5">
           <div className="flex items-center gap-2 mb-1 px-1">
             <span className="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+            <span className="text-[13px] font-extrabold text-slate-700 uppercase tracking-wider">
               2. Health Analytics & AI Risk Analysis
             </span>
           </div>
+
+          {/* Empty State Banner (Shown when no report is uploaded) */}
+          {isEmpty && (
+            <div className="bg-linear-to-r from-blue-50/80 via-white to-indigo-50/80 border border-blue-200/80 rounded-2xl p-4.5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <Sparkles className="w-4.5 h-4.5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-[14.5px]">
+                    Empty Baseline State: Awaiting Report Upload
+                  </h3>
+                  <p className="text-[13px] text-slate-600 mt-0.5 leading-relaxed">
+                    Upload your laboratory report on the left or click demo data to evaluate your parameters against clinical reference zones with uniform range bars.
+                  </p>
+                </div>
+              </div>
+              {onLoadDemoReport && (
+                <button
+                  onClick={onLoadDemoReport}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shrink-0 shadow-xs transition-colors"
+                >
+                  Load Sample Panel
+                </button>
+              )}
+            </div>
+          )}
 
           {/* A. Overall Health Summary (4 Cards) */}
           <HealthSummaryCards metrics={metrics} />
 
           {/* B. Parameter-wise Risk Analysis Cards (Exact recreation of reference image 1) */}
-          <div>
-            <div className="flex items-center justify-between mb-3 px-1">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-100 gap-2 mb-4">
               <div>
-                <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
-                  Spotlight Biomarkers & Clinical Zones
+                <h3 className="text-[15.5px] font-extrabold text-slate-900 tracking-tight">
+                  {isEmpty ? 'Baseline Clinical Parameters & Reference Zones' : 'Spotlight Biomarkers & Clinical Zones'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Visual range bars calibrated to individual assay reference thresholds
+                <p className="text-[13px] text-slate-500 mt-0.5">
+                  {isEmpty
+                    ? 'Visual range bars calibrated to standard diagnostic thresholds (empty bars awaiting lab values)'
+                    : 'Visual range bars calibrated to individual assay reference thresholds for all parsed parameters'}
                 </p>
               </div>
-              <span className="text-xs text-blue-600 font-bold cursor-pointer hover:underline">
-                {parameters.length} Total Biomarkers
+
+              <span className="text-[13px] text-blue-600 font-bold shrink-0 self-start sm:self-auto">
+                {isEmpty ? '6 Baseline Indicators' : `${parameters.length} Extracted Parameters`}
               </span>
             </div>
 
+            {/* Category Filter Tabs (Always visible for easy navigation across all parameters) */}
+            {!isEmpty && (
+              <div className="flex items-center gap-1.5 pb-3 overflow-x-auto text-[13px] mb-2">
+                <button
+                  onClick={() => setParamCategoryFilter('all')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors shrink-0 ${
+                    paramCategoryFilter === 'all'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  All Biomarkers ({parameters.length})
+                </button>
+                <button
+                  onClick={() => setParamCategoryFilter('vitamins')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors shrink-0 ${
+                    paramCategoryFilter === 'vitamins'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Vitamins & Minerals
+                </button>
+                <button
+                  onClick={() => setParamCategoryFilter('blood_sugar')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors shrink-0 ${
+                    paramCategoryFilter === 'blood_sugar'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Blood Sugar & HbA1c
+                </button>
+                <button
+                  onClick={() => setParamCategoryFilter('blood_pressure')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors shrink-0 ${
+                    paramCategoryFilter === 'blood_pressure'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Blood Pressure & Cardiac
+                </button>
+                <button
+                  onClick={() => setParamCategoryFilter('lipids')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors shrink-0 ${
+                    paramCategoryFilter === 'lipids'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Lipid Profile
+                </button>
+                <button
+                  onClick={() => setParamCategoryFilter('renal_thyroid')}
+                  className={`px-3 py-1.5 rounded-xl font-bold transition-colors shrink-0 ${
+                    paramCategoryFilter === 'renal_thyroid'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Renal, Liver & Thyroid
+                </button>
+              </div>
+            )}
+
+            {/* Grid of Parameter Range Cards (Zero layout shuffle guaranteed) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {spotlightParams.map((param) => (
+              {displayParams.map((param) => (
                 <ParameterRiskCard
                   key={param.id}
                   parameter={param}
@@ -156,29 +327,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 />
               ))}
             </div>
-
-            {/* Collapsible / expandable remaining parameters */}
-            {remainingParams.length > 0 && (
-              <div className="mt-4">
-                <details className="group border border-slate-200 rounded-2xl bg-white p-4 text-xs">
-                  <summary className="font-bold text-slate-800 text-xs cursor-pointer list-none flex items-center justify-between">
-                    <span>View Additional Extracted Biomarkers ({remainingParams.length})</span>
-                    <span className="text-blue-600 font-bold group-open:rotate-180 transition-transform">
-                      ▼
-                    </span>
-                  </summary>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-slate-100">
-                    {remainingParams.map((param) => (
-                      <ParameterRiskCard
-                        key={param.id}
-                        parameter={param}
-                        onClickDetails={onClickParameterDetails}
-                      />
-                    ))}
-                  </div>
-                </details>
-              </div>
-            )}
           </div>
 
           {/* C. Interactive Health Charts (Recharts) */}
@@ -207,7 +355,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-3 space-y-5">
           <div className="flex items-center gap-2 mb-1 px-1">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+            <span className="text-[13px] font-extrabold text-slate-700 uppercase tracking-wider">
               3. AI Assistant & Doctor Support
             </span>
           </div>

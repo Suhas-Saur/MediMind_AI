@@ -26,9 +26,35 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({
   onOpenDoctorChat,
   onScrollToRecommendations,
 }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>(initialAssistantMessages);
+  const isEmpty = parameters.length === 0;
+
+  const getInitialMessages = (): ChatMessage[] => {
+    if (isEmpty) {
+      return [
+        {
+          id: 'msg_welcome_empty',
+          sender: 'assistant',
+          text: `Hello ${userName}! I'm your **MediMind AI Health Assistant**.\n\nYour dashboard currently has no health reports loaded. You can upload a diagnostic blood panel or medical report on the left, or click **"Load Demo Report"** to explore real-time risk predictions, visual biomarker bars, and clinical consultations.`,
+          timestamp: 'Just now',
+          suggestedActions: [
+            { label: 'What parameters can you extract?', action: 'ask_supported' },
+            { label: 'How does AI risk analysis work?', action: 'ask_how_it_works' },
+            { label: 'Connect with a doctor', action: 'open_booking' },
+          ],
+        },
+      ];
+    }
+    return initialAssistantMessages;
+  };
+
+  const [messages, setMessages] = useState<ChatMessage[]>(getInitialMessages);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+
+  // Sync initial message when parameters change between empty and loaded
+  useEffect(() => {
+    setMessages(getInitialMessages());
+  }, [parameters.length]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -108,14 +134,21 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({
     setMessages(initialAssistantMessages);
   };
 
-  const quickPrompts = [
-    'Summarize my health report',
-    'Which parameters are abnormal?',
-    'Why is my Vitamin D low?',
-    'Am I showing signs of prediabetes?',
-    'What diet is recommended?',
-    'What questions should I ask my doctor?',
-  ];
+  const quickPrompts = isEmpty
+    ? [
+        'What parameters can you extract?',
+        'How does AI risk prediction work?',
+        'What clinical ranges are supported?',
+        'Schedule Doctor Consultation',
+      ]
+    : [
+        'Summarize my health report',
+        'Which parameters are abnormal?',
+        'Why is my Vitamin D low?',
+        'Am I showing signs of prediabetes?',
+        'What diet is recommended?',
+        'What questions should I ask my doctor?',
+      ];
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col h-[550px] transition-shadow hover:shadow-md">
@@ -126,17 +159,17 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({
             <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-xs">
               <Bot className="w-5 h-5" />
             </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+            <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${isEmpty ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h3 className="font-bold text-sm text-slate-900">MediMind AI Health Assistant</h3>
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                Live
+              <h3 className="font-extrabold text-[14.5px] text-slate-900">MediMind AI Health Assistant</h3>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isEmpty ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}`}>
+                {isEmpty ? 'Standby' : 'Live'}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Report Context Loaded • {parameters.length} biomarkers
+            <p className="text-[12.5px] text-slate-500 mt-0.5">
+              {isEmpty ? 'Awaiting Report Upload • 0 biomarkers' : `Report Context Loaded • ${parameters.length} biomarkers`}
             </p>
           </div>
         </div>

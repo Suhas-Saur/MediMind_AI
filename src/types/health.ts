@@ -26,6 +26,7 @@ export interface HealthParameter {
   desiredLevelText?: string;
   clinicalSignificance?: string;
   dietarySources?: string[];
+  isEmpty?: boolean;
 }
 
 export interface HealthReport {

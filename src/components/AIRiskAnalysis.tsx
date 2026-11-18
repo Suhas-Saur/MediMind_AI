@@ -41,10 +41,10 @@ export const AIRiskAnalysis: React.FC<AIRiskAnalysisProps> = ({
             <Brain className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-[15px] font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <h2 className="text-base sm:text-[16.5px] font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
               AI-Detected Risk Analysis
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-[13px] text-slate-500 mt-0.5">
               Clinical pattern detection & potential health concern identification
             </p>
           </div>
@@ -59,13 +59,13 @@ export const AIRiskAnalysis: React.FC<AIRiskAnalysisProps> = ({
         <div className="flex items-start gap-3">
           <Sparkles className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-bold text-xs text-blue-950 uppercase tracking-wider mb-1">
+            <h3 className="font-bold text-[13px] text-blue-950 uppercase tracking-wider mb-1">
               AI Diagnostic Narrative Overview
             </h3>
-            <p className="text-[13.5px] text-slate-800 leading-relaxed font-medium">
+            <p className="text-[14px] text-slate-800 leading-relaxed font-medium">
               {metrics.narrativeSummary}
             </p>
-            <p className="text-xs text-slate-500 mt-2 italic font-normal">
+            <p className="text-[12.5px] text-slate-500 mt-2 italic font-normal">
               Medical Safety Note: Algorithms synthesize pattern correlations for preventative screening.
               Final medical diagnoses and prescriptions require physician oversight.
             </p>
@@ -117,10 +117,10 @@ export const AIRiskAnalysis: React.FC<AIRiskAnalysisProps> = ({
                   )}
 
                   <div>
-                    <h4 className={`text-sm font-bold ${titleColor} flex items-center gap-2`}>
+                    <h4 className={`text-[15px] font-bold ${titleColor} flex items-center gap-2`}>
                       {risk.title}
                     </h4>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-[13px] text-slate-600 mt-0.5">
                       Measured: <span className="font-bold text-slate-800">{risk.measuredValue}</span> • Ref: {risk.referenceRange}
                     </p>
                   </div>
@@ -148,25 +148,25 @@ export const AIRiskAnalysis: React.FC<AIRiskAnalysisProps> = ({
 
               {/* Expanded details */}
               {isExpanded && (
-                <div className="p-4 pt-1 border-t border-slate-100 bg-white/80 space-y-3 text-xs">
+                <div className="p-4 pt-1 border-t border-slate-100 bg-white/80 space-y-3 text-[13.5px]">
                   <div>
-                    <p className="font-bold text-slate-800 text-xs">Reason for Concern:</p>
-                    <p className="text-[13px] text-slate-700 mt-1 leading-relaxed">{risk.reason}</p>
+                    <p className="font-bold text-slate-800 text-[13px]">Reason for Concern:</p>
+                    <p className="text-[13.5px] text-slate-700 mt-1 leading-relaxed">{risk.reason}</p>
                   </div>
 
                   <div>
-                    <p className="font-bold text-slate-800 text-xs">Possible Health Implications:</p>
-                    <p className="text-[13px] text-slate-700 mt-1 leading-relaxed">{risk.implications}</p>
+                    <p className="font-bold text-slate-800 text-[13px]">Possible Health Implications:</p>
+                    <p className="text-[13.5px] text-slate-700 mt-1 leading-relaxed">{risk.implications}</p>
                   </div>
 
                   {risk.nextSteps.length > 0 && (
                     <div>
-                      <p className="font-bold text-slate-800 text-xs mb-1.5">
+                      <p className="font-bold text-slate-800 text-[13px] mb-1.5">
                         Recommended Clinical Next Steps:
                       </p>
                       <ul className="space-y-1.5">
                         {risk.nextSteps.map((step, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-[13px] text-slate-700">
+                          <li key={idx} className="flex items-start gap-2 text-[13.5px] text-slate-700">
                             <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1.5"></span>
                             <span>{step}</span>
                           </li>
@@ -177,20 +177,20 @@ export const AIRiskAnalysis: React.FC<AIRiskAnalysisProps> = ({
 
                   {risk.doctorConsultRecommended && (
                     <div className="pt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100">
-                      <span className="text-xs font-bold text-rose-700 flex items-center gap-1.5">
+                      <span className="text-[13px] font-bold text-rose-700 flex items-center gap-1.5">
                         <Stethoscope className="w-4 h-4" />
                         Doctor Consultation Recommended for this finding
                       </span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={onOpenDoctorChat}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-blue-600 hover:bg-blue-50 transition-colors"
+                          className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-blue-600 hover:bg-blue-50 transition-colors"
                         >
                           Chat with Doctor
                         </button>
                         <button
                           onClick={onScheduleCall}
-                          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors flex items-center gap-1.5"
+                          className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors flex items-center gap-1.5"
                         >
                           <Calendar className="w-3.5 h-3.5" />
                           Schedule Review

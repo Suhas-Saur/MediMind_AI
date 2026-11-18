@@ -55,7 +55,7 @@ export const HealthRecordsView: React.FC<HealthRecordsViewProps> = ({
   };
 
   return (
-    <div className="max-w-[1720px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-5 space-y-6">
+    <div className="max-w-[1780px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
         <div>

@@ -8,8 +8,8 @@ export function calculateSummaryMetrics(parameters: HealthParameter[]): SummaryM
       normalCount: 0,
       abnormalCount: 0,
       highRiskCount: 0,
-      overallHealthScore: 100,
-      narrativeSummary: 'No health parameters have been uploaded or entered yet. Please upload a lab report or enter parameters manually.',
+      overallHealthScore: 0,
+      narrativeSummary: 'No health report has been uploaded yet. Upload a diagnostic blood panel or enter values manually on the left to activate real-time AI risk analysis and clinical parameter tracking.',
     };
   }
 
@@ -61,6 +61,27 @@ export function calculateSummaryMetrics(parameters: HealthParameter[]): SummaryM
 }
 
 export function generateAIRiskAnalysis(parameters: HealthParameter[]): AIHealthRisk[] {
+  if (parameters.length === 0) {
+    return [
+      {
+        id: 'risk_empty_state',
+        title: 'Awaiting Diagnostic Report Data',
+        severity: 'normal',
+        parameterName: 'Diagnostic Biomarkers',
+        measuredValue: 'No Data Uploaded',
+        referenceRange: 'Clinical Thresholds',
+        reason: 'The AI risk prediction engine requires uploaded lab parameters to evaluate physiological anomalies.',
+        implications: 'Upload your medical report to automatically screen for prediabetes, hypertension, and micronutrient deficiencies.',
+        nextSteps: [
+          'Upload your lab report (PDF or Image) using the left panel',
+          'Or click "Load Demo Report" to view a simulated clinical panel',
+          'Or enter individual biomarkers using Manual Data Entry',
+        ],
+        doctorConsultRecommended: false,
+      },
+    ];
+  }
+
   const risks: AIHealthRisk[] = [];
 
   const getParam = (nameSubstring: string) =>
@@ -271,7 +292,24 @@ export function generateAIRiskAnalysis(parameters: HealthParameter[]): AIHealthR
   return risks;
 }
 
-export function generateHealthRecommendations(): HealthRecommendation[] {
+export function generateHealthRecommendations(parameters: HealthParameter[] = []): HealthRecommendation[] {
+  if (parameters.length === 0) {
+    return [
+      {
+        id: 'rec_awaiting',
+        category: 'lifestyle',
+        title: 'Preventative Health Assessment',
+        description: 'Upload your laboratory report on the left to receive personalized nutrition, exercise regimens, and physician-reviewed protocols.',
+        details: [
+          'Upload multi-page PDF or scanned images of your diagnostic tests.',
+          'MediMind AI will extract parameters and match clinical guidelines.',
+          'Review physician-approved dietary adjustments tailored to your results.',
+        ],
+        isDoctorApproved: false,
+      },
+    ];
+  }
+
   return [
     {
       id: 'rec_diet',
@@ -310,7 +348,7 @@ export function generateHealthRecommendations(): HealthRecommendation[] {
         name: 'Dr. Ayesha Khan',
         specialization: 'Cardiologist & Preventative Medicine',
         reviewDate: 'Oct 25, 2026',
-        comments: 'Exercise prescription tailored to Johnathan\'s baseline vitals. Avoid heavy isometric straining; keep breathing rhythm smooth.',
+        comments: "Exercise prescription tailored to Johnathan's baseline vitals. Avoid heavy isometric straining; keep breathing rhythm smooth.",
       },
     },
     {
@@ -324,7 +362,7 @@ export function generateHealthRecommendations(): HealthRecommendation[] {
         'Practice 5 minutes of diaphragmatic box breathing (4s inhale, 4s hold, 4s exhale, 4s hold) to reduce sympathetic tone.',
         'Ensure daily hydration of 2.2 to 2.8 liters of filtered water.',
       ],
-      isDoctorApproved: false, // Pure AI-generated suggestion to illustrate clear separation!
+      isDoctorApproved: false,
     },
     {
       id: 'rec_followup',

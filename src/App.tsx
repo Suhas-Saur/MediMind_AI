@@ -33,11 +33,11 @@ export function App() {
   // Navigation State
   const [activeTab, setActiveTab] = useState<'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile'>('dashboard');
 
-  // Application Data State
+  // Application Data State - Defaults to clean empty state before user upload
   const [user, setUser] = useState<UserProfile>(demoUserProfile);
-  const [reports, setReports] = useState<HealthReport[]>(demoReportsList);
-  const [activeReportId, setActiveReportId] = useState<string>('rep_001');
-  const [parameters, setParameters] = useState<HealthParameter[]>(initialHealthParameters);
+  const [reports, setReports] = useState<HealthReport[]>([]);
+  const [activeReportId, setActiveReportId] = useState<string | null>(null);
+  const [parameters, setParameters] = useState<HealthParameter[]>([]);
   const [doctors] = useState<Doctor[]>(demoDoctors);
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
 
@@ -46,7 +46,7 @@ export function App() {
   const [currentExtractionResult, setCurrentExtractionResult] = useState<ExtractedReportResult | null>(null);
 
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
-  const [selectedReportForPreview, setSelectedReportForPreview] = useState<HealthReport | null>(reports[0]);
+  const [selectedReportForPreview, setSelectedReportForPreview] = useState<HealthReport | null>(null);
 
   const [chatModalOpen, setChatModalOpen] = useState(false);
   const [activeChatDoctor, setActiveChatDoctor] = useState<Doctor | null>(null);
@@ -63,7 +63,20 @@ export function App() {
   // Dynamically calculate clinical metrics & risks
   const metrics = useMemo(() => calculateSummaryMetrics(parameters), [parameters]);
   const risks = useMemo(() => generateAIRiskAnalysis(parameters), [parameters]);
-  const recommendations = useMemo(() => generateHealthRecommendations(), [parameters]);
+  const recommendations = useMemo(() => generateHealthRecommendations(parameters), [parameters]);
+
+  // Demo loader and dashboard reset controls
+  const handleLoadDemoReport = () => {
+    setReports(demoReportsList);
+    setActiveReportId('rep_001');
+    setParameters(initialHealthParameters);
+  };
+
+  const handleClearDashboard = () => {
+    setReports([]);
+    setActiveReportId(null);
+    setParameters([]);
+  };
 
   // Current active report
   const activeReport = useMemo(
@@ -182,6 +195,8 @@ export function App() {
             onOpenDoctorChat={handleOpenDoctorChat}
             onOpenVideo={handleOpenVideo}
             onOpenBooking={handleOpenBooking}
+            onLoadDemoReport={handleLoadDemoReport}
+            onClearDashboard={handleClearDashboard}
           />
         )}
 
@@ -192,7 +207,7 @@ export function App() {
             user={user}
             metrics={metrics}
             risks={risks}
-            activeReportId={activeReportId}
+            activeReportId={activeReportId || undefined}
             onPreviewReport={handlePreviewReport}
             onDeleteReport={handleDeleteReport}
             onSelectReport={handleSelectReport}
