@@ -32,10 +32,10 @@ export const ReportViewerModal: React.FC<ReportViewerModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  if (!isOpen || !report) return null;
-
   const [activeTab, setActiveTab] = useState<'document' | 'parameters'>('document');
   const [zoomLevel, setZoomLevel] = useState(100);
+
+  if (!isOpen || !report) return null;
 
   const handleDownload = () => {
     exportHealthSummaryPDF(user, report.parameters, metrics, risks, report.fileName.replace(/\.[^/.]+$/, ''));

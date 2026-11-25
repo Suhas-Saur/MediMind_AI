@@ -33,9 +33,7 @@ export const DoctorChatModal: React.FC<DoctorChatModalProps> = ({
   onStartVideo,
   onOpenBooking,
 }) => {
-  if (!isOpen || !doctor) return null;
-
-  const defaultMessages = initialDoctorChatMessages[doctor.id] || [
+  const defaultMessages = doctor ? (initialDoctorChatMessages[doctor.id] || [
     {
       id: 'default_1',
       sender: 'doctor',
@@ -45,11 +43,13 @@ export const DoctorChatModal: React.FC<DoctorChatModalProps> = ({
       timestamp: 'Just now',
       isDoctorVerified: true,
     },
-  ];
+  ]) : [];
 
   const [messages, setMessages] = useState<ChatMessage[]>(defaultMessages);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+
+  if (!isOpen || !doctor) return null;
 
   const handleSend = () => {
     if (!inputText.trim()) return;

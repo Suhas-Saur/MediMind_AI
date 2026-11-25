@@ -32,8 +32,6 @@ export const AppointmentSchedulerModal: React.FC<AppointmentSchedulerModalProps>
   onClose,
   onBookAppointment,
 }) => {
-  if (!isOpen) return null;
-
   const [currentDoctor, setCurrentDoctor] = useState<Doctor>(selectedDoctor || doctors[0]);
   const [consultationType, setConsultationType] = useState<'video' | 'chat' | 'in_person'>('video');
   const [date, setDate] = useState('2026-11-20');
@@ -43,6 +41,8 @@ export const AppointmentSchedulerModal: React.FC<AppointmentSchedulerModalProps>
   );
   const [attachReport, setAttachReport] = useState(true);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  if (!isOpen) return null;
 
   const availableSlots = [
     '09:30 AM',

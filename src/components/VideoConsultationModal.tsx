@@ -32,8 +32,6 @@ export const VideoConsultationModal: React.FC<VideoConsultationModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  if (!isOpen || !doctor) return null;
-
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
@@ -46,11 +44,14 @@ export const VideoConsultationModal: React.FC<VideoConsultationModalProps> = ({
   });
 
   useEffect(() => {
+    if (!isOpen || !doctor) return;
     const timer = setInterval(() => {
       setCallDuration((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isOpen, doctor]);
+
+  if (!isOpen || !doctor) return null;
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);

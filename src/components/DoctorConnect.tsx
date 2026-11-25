@@ -27,17 +27,17 @@ export const DoctorConnect: React.FC<DoctorConnectProps> = ({
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs transition-shadow hover:shadow-md mt-4">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
-        <div>
+      <div className="flex items-start justify-between pb-3.5 border-b border-slate-100 gap-2">
+        <div className="flex-1 min-w-0">
           <h2 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <Stethoscope className="w-4 h-4 text-blue-600" />
+            <Stethoscope className="w-4 h-4 text-blue-600 shrink-0" />
             Connect with Doctor
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Board-certified specialists available for live review
           </p>
         </div>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1 shrink-0 whitespace-nowrap mt-0.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Specialists Online
         </span>

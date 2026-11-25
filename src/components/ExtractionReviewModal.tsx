@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -26,12 +26,18 @@ export const ExtractionReviewModal: React.FC<ExtractionReviewModalProps> = ({
   onClose,
   onSaveParameters,
 }) => {
-  if (!isOpen || !extractionResult) return null;
-
   const [parameters, setParameters] = useState<HealthParameter[]>(
-    extractionResult.rawExtractedParameters
+    extractionResult ? extractionResult.rawExtractedParameters : []
   );
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (extractionResult) {
+      setParameters(extractionResult.rawExtractedParameters);
+    }
+  }, [extractionResult]);
+
+  if (!isOpen || !extractionResult) return null;
 
   const handleValueChange = (id: string, newVal: number) => {
     setParameters((prev) =>
