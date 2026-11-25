@@ -4,7 +4,7 @@ import { ChatMessage } from '../types/doctor';
 export function getAIResponse(
   userQuery: string,
   parameters: HealthParameter[],
-  userName: string = 'Johnathan'
+  userName: string = 'Patient'
 ): { text: string; suggestedActions?: { label: string; action: string }[] } {
   const q = userQuery.toLowerCase().trim();
 
@@ -271,7 +271,7 @@ export const initialAssistantMessages: ChatMessage[] = [
   {
     id: 'msg_welcome',
     sender: 'assistant',
-    text: "Hello Johnathan! I'm your **MediMind AI Health Assistant**. I have analyzed your latest diagnostic report (16 parameters processed).\n\n" +
+    text: "Hello! I'm your **MediMind AI Health Assistant**. I have analyzed your diagnostic report.\n\n" +
       "I notice your **Vitamin D is severely low (7.9 ng/mL)** and **HbA1c indicates prediabetes (5.9%)**. How can I help you explore your report today?",
     timestamp: 'Just now',
     suggestedActions: [

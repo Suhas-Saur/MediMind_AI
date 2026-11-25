@@ -79,53 +79,44 @@ export const demoDoctors: Doctor[] = [
   },
 ];
 
-export const initialAppointments: Appointment[] = [
-  {
-    id: 'apt_001',
-    doctorId: 'doc_khan',
-    doctorName: 'Dr. Ayesha Khan',
-    doctorSpecialization: 'Cardiologist & Preventative Medicine',
-    doctorAvatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80',
-    date: '2026-11-20',
-    time: '04:30 PM',
-    consultationType: 'video',
-    status: 'upcoming',
-    notes: 'Review elevated blood pressure (134/86 mmHg), prediabetes HbA1c (5.9%), and severe Vitamin D deficiency plan.',
-    fee: 45,
-    reportAttached: 'Comprehensive_Metabolic_Vitamin_Panel_Oct2026.pdf',
-  },
-];
+export const initialAppointments: Appointment[] = [];
 
 export const initialDoctorChatMessages: Record<string, ChatMessage[]> = {
   doc_khan: [
     {
-      id: 'msg_1',
+      id: 'msg_khan_welcome',
       sender: 'doctor',
-      recipientId: 'usr_001',
+      recipientId: 'usr_me',
       senderName: 'Dr. Ayesha Khan',
-      text: "Hello Johnathan, I have reviewed your latest metabolic and vitamin panel. Your Vitamin D (7.9 ng/mL) is severely deficient, and HbA1c is at 5.9%. Let's prioritize raising your Vitamin D levels and modifying carbohydrates to prevent progression to overt diabetes.",
-      timestamp: 'Today, 2:15 PM',
-      isDoctorVerified: true,
-      attachedReportId: 'rep_001',
-    },
-    {
-      id: 'msg_2',
-      sender: 'user',
-      text: 'Thank you Dr. Khan! Should I start taking supplements immediately, or should we wait for our video call?',
-      timestamp: 'Today, 2:22 PM',
-    },
-    {
-      id: 'msg_3',
-      sender: 'doctor',
-      recipientId: 'usr_001',
-      senderName: 'Dr. Ayesha Khan',
-      text: 'I recommend scheduling our telehealth call so I can prescribe a high-potency weekly cholecalciferol regimen (typically 50,000 IU/week for 8 weeks). In the meantime, start 30 minutes of brisk daily walking and reduce simple carbs.',
-      timestamp: 'Today, 2:28 PM',
+      text: 'Hello! I am Dr. Ayesha Khan, Cardiologist at Apex Heart & Vascular Institute. Feel free to ask about your cardiovascular health, blood pressure readings, or attach any diagnostic reports for clinical review.',
+      timestamp: 'Just now',
       isDoctorVerified: true,
       suggestedActions: [
         { label: 'Schedule Telehealth Call', action: 'open_booking' },
         { label: 'View Verified Diet Plan', action: 'view_diet' },
       ],
+    },
+  ],
+  doc_mehta: [
+    {
+      id: 'msg_mehta_welcome',
+      sender: 'doctor',
+      recipientId: 'usr_me',
+      senderName: 'Dr. Rajesh Mehta',
+      text: 'Hello! I am Dr. Rajesh Mehta, Endocrinologist & Diabetologist. How can I assist you with your glucose regulation, HbA1c levels, or metabolic health today?',
+      timestamp: 'Just now',
+      isDoctorVerified: true,
+    },
+  ],
+  doc_jenkins: [
+    {
+      id: 'msg_jenkins_welcome',
+      sender: 'doctor',
+      recipientId: 'usr_me',
+      senderName: 'Dr. Sarah Jenkins',
+      text: 'Welcome! I am Dr. Sarah Jenkins, specializing in Internal Medicine and Clinical Nutrition. Feel free to message me with any questions regarding micronutrients, fatigue, or dietary adjustments.',
+      timestamp: 'Just now',
+      isDoctorVerified: true,
     },
   ],
 };

@@ -1,20 +1,22 @@
 import { HealthParameter, HealthReport, UserProfile } from '../types/health';
 
-export const demoUserProfile: UserProfile = {
-  id: 'usr_001',
-  name: 'Johnathan Miller',
-  age: 42,
-  gender: 'Male',
-  bloodGroup: 'O+',
-  height: "5' 11\" (180 cm)",
-  weight: '82.5 kg (181 lbs)',
-  bmi: 25.5,
-  email: 'j.miller@example.com',
-  phone: '+1 (555) 234-5678',
-  emergencyContact: 'Sarah Miller (Spouse) - +1 (555) 234-8901',
-  knownConditions: ['Mild Pre-hypertension', 'Family History of Type 2 Diabetes'],
-  allergies: ['Penicillin', 'Sulfa drugs'],
+export const defaultUserProfile: UserProfile = {
+  id: 'usr_default',
+  name: 'Patient Profile',
+  age: 0,
+  gender: 'Not specified',
+  bloodGroup: '--',
+  height: '--',
+  weight: '--',
+  bmi: 0,
+  email: '',
+  phone: '',
+  emergencyContact: '',
+  knownConditions: [],
+  allergies: [],
 };
+
+export const demoUserProfile: UserProfile = defaultUserProfile;
 
 export const initialHealthParameters: HealthParameter[] = [
   {
@@ -357,7 +359,7 @@ export const demoReportsList: HealthReport[] = [
     uploadDate: '2026-10-24',
     testDate: '2026-10-24',
     labName: 'Quest Diagnostics Regional Clinical Laboratory',
-    patientName: 'Johnathan Miller',
+    patientName: 'Sample Patient (Demo Panel)',
     patientAge: 42,
     patientGender: 'Male',
     status: 'verified',
@@ -375,7 +377,7 @@ export const demoReportsList: HealthReport[] = [
     uploadDate: '2026-06-15',
     testDate: '2026-06-12',
     labName: 'LabCorp Central Diagnostic Center',
-    patientName: 'Johnathan Miller',
+    patientName: 'Sample Patient (Demo Panel)',
     patientAge: 42,
     patientGender: 'Male',
     status: 'verified',
@@ -453,7 +455,7 @@ export const demoReportsList: HealthReport[] = [
     uploadDate: '2026-01-18',
     testDate: '2026-01-16',
     labName: 'Metro Health Diagnostics',
-    patientName: 'Johnathan Miller',
+    patientName: 'Sample Patient (Demo Panel)',
     patientAge: 42,
     patientGender: 'Male',
     status: 'verified',

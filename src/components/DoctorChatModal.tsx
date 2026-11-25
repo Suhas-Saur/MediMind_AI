@@ -18,6 +18,7 @@ interface DoctorChatModalProps {
   doctor: Doctor | null;
   activeReport: HealthReport | null;
   isOpen: boolean;
+  userName?: string;
   onClose: () => void;
   onStartVideo: (doctor: Doctor) => void;
   onOpenBooking: (doctor: Doctor) => void;
@@ -27,6 +28,7 @@ export const DoctorChatModal: React.FC<DoctorChatModalProps> = ({
   doctor,
   activeReport,
   isOpen,
+  userName,
   onClose,
   onStartVideo,
   onOpenBooking,
@@ -37,9 +39,9 @@ export const DoctorChatModal: React.FC<DoctorChatModalProps> = ({
     {
       id: 'default_1',
       sender: 'doctor',
-      recipientId: 'usr_001',
+      recipientId: 'usr_me',
       senderName: doctor.name,
-      text: `Hello Johnathan! I have your records loaded here at ${doctor.hospital}. How are you feeling today?`,
+      text: `Hello ${userName || 'there'}! I am connected here at ${doctor.hospital}. How are you feeling today?`,
       timestamp: 'Just now',
       isDoctorVerified: true,
     },
@@ -66,7 +68,7 @@ export const DoctorChatModal: React.FC<DoctorChatModalProps> = ({
 
     // Realistic doctor response simulation
     setTimeout(() => {
-      let replyText = `Thank you for sharing that, Johnathan. I'm reviewing your latest numbers. `;
+      let replyText = `Thank you for sharing that. I am reviewing your clinical records. `;
       if (sentText.toLowerCase().includes('vitamin') || sentText.toLowerCase().includes('d')) {
         replyText += `For a Vitamin D level of 7.9 ng/mL, we want to initiate a high-dose therapeutic replenishment (50,000 IU/week) rather than standard over-the-counter doses. Let's schedule a video call so I can write the prescription.`;
       } else if (sentText.toLowerCase().includes('pressure') || sentText.toLowerCase().includes('bp')) {

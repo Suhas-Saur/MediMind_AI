@@ -15,6 +15,7 @@ import { AppointmentSchedulerModal } from './components/AppointmentSchedulerModa
 import { ParameterDetailModal } from './components/ParameterDetailModal';
 
 import {
+  defaultUserProfile,
   demoUserProfile,
   initialHealthParameters,
   demoReportsList,
@@ -34,7 +35,13 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile'>('dashboard');
 
   // Application Data State - Defaults to clean empty state before user upload
-  const [user, setUser] = useState<UserProfile>(demoUserProfile);
+  const [user, setUser] = useState<UserProfile>(() => {
+    try {
+      const saved = localStorage.getItem('medimind_user_profile');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return defaultUserProfile;
+  });
   const [reports, setReports] = useState<HealthReport[]>([]);
   const [activeReportId, setActiveReportId] = useState<string | null>(null);
   const [parameters, setParameters] = useState<HealthParameter[]>([]);
@@ -105,14 +112,19 @@ export function App() {
   };
 
   const handleDeleteReport = (reportId: string) => {
-    setReports((prev) => prev.filter((r) => r.id !== reportId));
-    if (activeReportId === reportId && reports.length > 1) {
-      const nextRep = reports.find((r) => r.id !== reportId);
-      if (nextRep) {
-        setActiveReportId(nextRep.id);
-        setParameters(nextRep.parameters);
+    setReports((prev) => {
+      const remaining = prev.filter((r) => r.id !== reportId);
+      if (activeReportId === reportId) {
+        if (remaining.length > 0) {
+          setActiveReportId(remaining[0].id);
+          setParameters(remaining[0].parameters);
+        } else {
+          setActiveReportId(null);
+          setParameters([]);
+        }
       }
-    }
+      return remaining;
+    });
   };
 
   const handlePreviewReport = (report: HealthReport) => {
@@ -275,6 +287,7 @@ export function App() {
         doctor={activeChatDoctor}
         activeReport={activeReport}
         isOpen={chatModalOpen}
+        userName={user.name}
         onClose={() => setChatModalOpen(false)}
         onStartVideo={handleOpenVideo}
         onOpenBooking={handleOpenBooking}
@@ -285,6 +298,7 @@ export function App() {
         doctor={activeVideoDoctor}
         activeReport={activeReport}
         parameters={parameters}
+        userName={user.name}
         isOpen={videoModalOpen}
         onClose={() => setVideoModalOpen(false)}
       />

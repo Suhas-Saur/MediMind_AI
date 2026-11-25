@@ -35,12 +35,24 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateUser(formData);
+    try {
+      localStorage.setItem('medimind_user_profile', JSON.stringify(formData));
+    } catch {}
     setSuccessMsg(true);
     setTimeout(() => setSuccessMsg(false), 3000);
   };
 
+  const getInitials = (nameStr: string) => {
+    if (!nameStr || nameStr.trim() === '') return 'ME';
+    const parts = nameStr.trim().split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0].slice(0, 2).toUpperCase();
+  };
+
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-5 lg:px-6 py-5 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
       {/* Header */}
       <div className="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -52,7 +64,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           </p>
         </div>
 
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start sm:self-auto flex items-center gap-1.5">
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start sm:self-auto flex items-center gap-1.5 shrink-0">
           <Lock className="w-3.5 h-3.5" /> HIPAA Encrypted Record
         </span>
       </div>
@@ -60,33 +72,34 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       {/* Profile Overview Card */}
       <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-md shadow-blue-500/20">
-            {formData.name
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
+          <div className="w-16 h-16 rounded-2xl bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-md shadow-blue-500/20 shrink-0">
+            {getInitials(formData.name)}
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{formData.name}</h2>
-            <p className="text-xs text-slate-500">
-              {formData.age} years old • {formData.gender} • Blood Group: {formData.bloodGroup}
+            <h2 className="text-lg font-bold text-slate-900">
+              {formData.name || 'Patient Profile'}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {formData.age > 0 ? `${formData.age} years old` : 'Age not specified'} •{' '}
+              {formData.gender && formData.gender !== 'Not specified' ? formData.gender : 'Gender not set'} •{' '}
+              Blood Group: {formData.bloodGroup && formData.bloodGroup !== '--' ? formData.bloodGroup : 'Not set'}
             </p>
-            <div className="mt-1 flex items-center gap-3 text-xs text-slate-600">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
               <span className="flex items-center gap-1">
                 <Mail className="w-3.5 h-3.5 text-slate-400" />
-                {formData.email}
+                {formData.email || 'No email registered'}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
                 <Phone className="w-3.5 h-3.5 text-slate-400" />
-                {formData.phone}
+                {formData.phone || 'No phone registered'}
               </span>
             </div>
           </div>
         </div>
 
         {/* Stats */}
-        <div className="flex items-center gap-3 border-t sm:border-t-0 sm:border-l border-slate-100 pt-3 sm:pt-0 sm:pl-6 w-full sm:w-auto justify-around sm:justify-start">
+        <div className="flex items-center gap-4 border-t sm:border-t-0 sm:border-l border-slate-100 pt-3 sm:pt-0 sm:pl-6 w-full sm:w-auto justify-around sm:justify-start">
           <div className="text-center">
             <span className="text-lg font-bold text-blue-600">{reports.length}</span>
             <span className="text-[11px] text-slate-500 block">Reports</span>
@@ -96,7 +109,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <span className="text-[11px] text-slate-500 block">Consultations</span>
           </div>
           <div className="text-center">
-            <span className="text-lg font-bold text-purple-600">{formData.bmi}</span>
+            <span className="text-lg font-bold text-purple-600">
+              {formData.bmi > 0 ? formData.bmi : '--'}
+            </span>
             <span className="text-[11px] text-slate-500 block">BMI</span>
           </div>
         </div>
@@ -114,6 +129,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Full Name</label>
             <input
               type="text"
+              placeholder="e.g. John Doe"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
@@ -123,7 +139,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Age</label>
             <input
               type="number"
-              value={formData.age}
+              placeholder="e.g. 35"
+              value={formData.age > 0 ? formData.age : ''}
               onChange={(e) => setFormData({ ...formData, age: parseInt(e.target.value) || 0 })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
@@ -131,13 +148,15 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           <div>
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Gender</label>
             <select
-              value={formData.gender}
+              value={formData.gender || 'Not specified'}
               onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
             >
+              <option value="Not specified">Select Gender</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
             </select>
           </div>
         </div>
@@ -147,7 +166,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Blood Group</label>
             <input
               type="text"
-              value={formData.bloodGroup}
+              placeholder="e.g. O+, A+, B+"
+              value={formData.bloodGroup === '--' ? '' : formData.bloodGroup}
               onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
             />
@@ -156,7 +176,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Height</label>
             <input
               type="text"
-              value={formData.height}
+              placeholder="e.g. 5' 10&quot; (178 cm)"
+              value={formData.height === '--' ? '' : formData.height}
               onChange={(e) => setFormData({ ...formData, height: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
             />
@@ -165,7 +186,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Weight</label>
             <input
               type="text"
-              value={formData.weight}
+              placeholder="e.g. 75 kg (165 lbs)"
+              value={formData.weight === '--' ? '' : formData.weight}
               onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
             />
@@ -175,7 +197,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <input
               type="number"
               step="0.1"
-              value={formData.bmi}
+              placeholder="e.g. 23.5"
+              value={formData.bmi > 0 ? formData.bmi : ''}
               onChange={(e) => setFormData({ ...formData, bmi: parseFloat(e.target.value) || 0 })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
             />
@@ -189,11 +212,14 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             </label>
             <input
               type="text"
+              placeholder="None reported (or e.g. Asthma, Mild Hypertension)"
               value={formData.knownConditions.join(', ')}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  knownConditions: e.target.value.split(',').map((s) => s.trim()),
+                  knownConditions: e.target.value
+                    ? e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
+                    : [],
                 })
               }
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
@@ -205,11 +231,14 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             </label>
             <input
               type="text"
+              placeholder="No known drug allergies (or e.g. Penicillin, Peanuts)"
               value={formData.allergies.join(', ')}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  allergies: e.target.value.split(',').map((s) => s.trim()),
+                  allergies: e.target.value
+                    ? e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
+                    : [],
                 })
               }
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
@@ -217,16 +246,39 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           </div>
         </div>
 
-        <div>
-          <label className="block text-slate-700 font-semibold mb-1 text-[11px]">
-            Emergency Contact Information
-          </label>
-          <input
-            type="text"
-            value={formData.emergencyContact}
-            onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Email Address</label>
+            <input
+              type="email"
+              placeholder="e.g. yourname@example.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Phone Number</label>
+            <input
+              type="tel"
+              placeholder="e.g. +1 (555) 000-0000"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-700 font-semibold mb-1 text-[11px]">
+              Emergency Contact Information
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Name - +1 (555) 000-0000"
+              value={formData.emergencyContact}
+              onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+            />
+          </div>
         </div>
 
         {/* Save button & Confirmation */}

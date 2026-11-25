@@ -19,6 +19,7 @@ interface VideoConsultationModalProps {
   doctor: Doctor | null;
   activeReport: HealthReport | null;
   parameters: HealthParameter[];
+  userName?: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -27,6 +28,7 @@ export const VideoConsultationModal: React.FC<VideoConsultationModalProps> = ({
   doctor,
   activeReport,
   parameters,
+  userName,
   isOpen,
   onClose,
 }) => {
@@ -35,9 +37,13 @@ export const VideoConsultationModal: React.FC<VideoConsultationModalProps> = ({
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
-  const [doctorNotes, setDoctorNotes] = useState(
-    'Initial Assessment: Patient presenting with severe Vitamin D deficiency (7.9 ng/mL) and early pre-diabetes (HbA1c 5.9%). Prescribing weekly cholecalciferol 50,000 IU. Recommend DASH dietary adjustments.'
-  );
+  const [doctorNotes, setDoctorNotes] = useState(() => {
+    if (parameters.length === 0) {
+      return 'Telehealth Consultation Session Initialized. Awaiting patient symptoms and clinical discussion.';
+    }
+    const abnormal = parameters.filter((p) => p.riskLevel !== 'normal').map((p) => `${p.name}: ${p.value} ${p.unit}`);
+    return `Clinical Review: Evaluating ${parameters.length} biomarkers. Focus areas: ${abnormal.slice(0, 3).join(', ') || 'Routine preventative wellness review'}.`;
+  });
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -117,7 +123,7 @@ export const VideoConsultationModal: React.FC<VideoConsultationModalProps> = ({
                 <div className="relative w-full h-full bg-linear-to-tr from-slate-800 to-indigo-900/60 flex items-center justify-center">
                   <User className="w-10 h-10 text-white/50" />
                   <span className="absolute bottom-1.5 left-2 text-[10px] bg-black/60 px-1.5 py-0.5 rounded-sm">
-                    You (Johnathan)
+                    You ({userName || 'Patient'})
                   </span>
                 </div>
               )}

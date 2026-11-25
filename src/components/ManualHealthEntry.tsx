@@ -85,10 +85,9 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
     }
   };
 
-  const handleAddToList = (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildCurrentParam = (): HealthParameter | null => {
     const val = parseFloat(paramValue);
-    if (isNaN(val)) return;
+    if (isNaN(val)) return null;
 
     const isCustom = selectedPresetName === 'Custom Parameter';
     const finalName = isCustom ? customName || 'Custom Parameter' : selectedPresetName;
@@ -109,7 +108,7 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
       status = val < preset.min * 0.5 ? 'severe_deficiency' : 'low';
     }
 
-    const newParam: HealthParameter = {
+    return {
       id: `manual_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       name: finalName,
       category: preset ? preset.category : 'other',
@@ -128,6 +127,12 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
       statusLabel,
       desiredLevelText: preset?.desired,
     };
+  };
+
+  const handleAddToList = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newParam = buildCurrentParam();
+    if (!newParam) return;
 
     setPendingList((prev) => [newParam, ...prev]);
     setParamValue('');
@@ -139,10 +144,18 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
   };
 
   const handleSaveAll = () => {
-    if (pendingList.length === 0) return;
-    onAddOrUpdateParameters(pendingList);
+    const toSave: HealthParameter[] = [...pendingList];
+    const current = buildCurrentParam();
+    if (current) {
+      toSave.unshift(current);
+      setParamValue('');
+    }
+
+    if (toSave.length === 0) return;
+
+    onAddOrUpdateParameters(toSave);
     setPendingList([]);
-    setSuccessMessage(`Successfully updated dashboard with ${pendingList.length} parameter(s)!`);
+    setSuccessMessage(`Successfully updated dashboard with ${toSave.length} parameter(s)!`);
     setTimeout(() => setSuccessMessage(null), 4000);
   };
 
@@ -285,22 +298,41 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
           </div>
         </div>
 
-        {/* Add Parameter Button */}
-        <button
-          type="submit"
-          className="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-sm border border-blue-200 flex items-center justify-center gap-2 transition-colors"
-        >
-          <PlusCircle className="w-4 h-4" />
-          Add Parameter to Batch
-        </button>
+        {/* Action Buttons */}
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="submit"
+            className="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs border border-blue-200 flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Add Parameter
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveAll}
+            className="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95"
+          >
+            <Save className="w-4 h-4" />
+            Save Health Data
+          </button>
+        </div>
       </form>
 
       {/* Pending Items List */}
       {pendingList.length > 0 && (
         <div className="mt-4 pt-3.5 border-t border-slate-100">
-          <p className="text-xs font-bold text-slate-800 mb-2">
-            Pending Entries ({pendingList.length}):
-          </p>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-bold text-slate-800">
+              Pending Entries ({pendingList.length}):
+            </p>
+            <button
+              onClick={handleSaveAll}
+              className="text-[11px] font-bold text-blue-600 hover:text-blue-800 underline"
+            >
+              Update Data
+            </button>
+          </div>
           <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
             {pendingList.map((param) => (
               <div
@@ -317,6 +349,7 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
                 <button
                   onClick={() => handleRemovePending(param.id)}
                   className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg"
+                  title="Remove"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -326,10 +359,10 @@ export const ManualHealthEntry: React.FC<ManualHealthEntryProps> = ({
 
           <button
             onClick={handleSaveAll}
-            className="w-full mt-3.5 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+            className="w-full mt-3.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
           >
             <Save className="w-4 h-4" />
-            Save Health Data & Update Dashboard
+            Update Data & Sync Dashboard
           </button>
         </div>
       )}

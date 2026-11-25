@@ -328,7 +328,7 @@ export function generateHealthRecommendations(parameters: HealthParameter[] = []
         name: 'Dr. Ayesha Khan',
         specialization: 'Cardiologist & Preventative Medicine',
         reviewDate: 'Oct 25, 2026',
-        comments: 'Clinically approved for Johnathan Miller. Emphasize low glycemic load and daily sodium restriction to keep blood pressure under 125/80 mmHg.',
+        comments: 'Clinically approved for patient. Emphasize low glycemic load and daily sodium restriction to keep blood pressure under 125/80 mmHg.',
       },
     },
     {
@@ -348,7 +348,7 @@ export function generateHealthRecommendations(parameters: HealthParameter[] = []
         name: 'Dr. Ayesha Khan',
         specialization: 'Cardiologist & Preventative Medicine',
         reviewDate: 'Oct 25, 2026',
-        comments: "Exercise prescription tailored to Johnathan's baseline vitals. Avoid heavy isometric straining; keep breathing rhythm smooth.",
+        comments: 'Exercise prescription tailored to baseline vitals. Avoid heavy isometric straining; keep breathing rhythm smooth.',
       },
     },
     {

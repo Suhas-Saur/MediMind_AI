@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -39,13 +39,35 @@ export const HealthCharts: React.FC<HealthChartsProps> = ({ parameters, reports 
   const isEmpty = parameters.length === 0;
   const hasMultipleReports = reports.length > 1;
 
-  // Filter trend data according to selected timeframe
-  let trendData = historicalTrendData;
-  if (timeframe === 'latest') {
-    trendData = historicalTrendData.slice(-1);
-  } else if (timeframe === '6m') {
-    trendData = historicalTrendData.slice(-2);
-  }
+  // Dynamic trend data calculated exclusively from actual uploaded reports (never fake historical data)
+  const fullTrendData = useMemo(() => {
+    if (reports.length === 0) return [];
+    return reports
+      .slice()
+      .sort((a, b) => new Date(a.testDate).getTime() - new Date(b.testDate).getTime())
+      .map((r) => {
+        const getVal = (term: string) =>
+          r.parameters.find((p) => p.name.toLowerCase().includes(term.toLowerCase()))?.value || 0;
+        return {
+          date: r.testDate,
+          displayDate: r.testDate,
+          fbs: getVal('fasting') || getVal('fbs'),
+          hba1c: getVal('hba1c'),
+          systolic: getVal('systolic'),
+          diastolic: getVal('diastolic'),
+          totalCholesterol: getVal('total cholesterol') || getVal('cholesterol'),
+          triglycerides: getVal('triglycerides'),
+          vitaminD: getVal('vitamin d'),
+          vitaminB12: getVal('vitamin b12') || getVal('b12'),
+        };
+      });
+  }, [reports]);
+
+  const trendData = useMemo(() => {
+    if (timeframe === 'latest') return fullTrendData.slice(-1);
+    if (timeframe === '6m') return fullTrendData.slice(-3);
+    return fullTrendData;
+  }, [fullTrendData, timeframe]);
 
   // Current values
   const getParam = (nameSub: string) =>

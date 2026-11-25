@@ -249,22 +249,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* User Profile Pill */}
             <button
               onClick={() => setActiveTab('profile')}
-              className={`flex items-center gap-2.5 pl-2.5 pr-3.5 py-1.5 rounded-xl border transition-all ${
+              className={`flex items-center gap-2 px-3 py-1.5 h-10 max-h-10 rounded-xl border transition-all shrink-0 whitespace-nowrap overflow-hidden ${
                 activeTab === 'profile'
-                  ? 'border-blue-400 bg-blue-50/70 ring-2 ring-blue-100'
+                  ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200'
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
+              title="View & Edit Patient Profile"
             >
-              <div className="w-8 h-8 rounded-lg bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                {user.name
-                  .split(' ')
-                  .map((n) => n[0])
-                  .join('')}
+              <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                {user.name ? user.name.slice(0, 2).toUpperCase() : 'ME'}
               </div>
-              <div className="text-left hidden sm:block">
-                <p className="text-xs font-bold text-slate-900 leading-tight">{user.name}</p>
-                <p className="text-xs text-emerald-600 font-semibold leading-tight mt-0.5">
-                  Active Health Plan
+              <div className="text-left hidden md:block max-w-[130px] overflow-hidden leading-tight">
+                <p className="text-xs font-bold text-slate-900 truncate">{user.name || 'My Profile'}</p>
+                <p className="text-[11px] text-emerald-600 font-semibold truncate mt-0.5">
+                  Patient Record
                 </p>
               </div>
             </button>
