@@ -89,11 +89,12 @@ export const ParameterRiskCard: React.FC<ParameterRiskCardProps> = ({
       <div>
         {/* Top row: Name + Badge */}
         <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="font-extrabold text-slate-900 text-[16.5px] tracking-tight group-hover:text-blue-600 transition-colors">
+          <h3 className="font-extrabold text-slate-900 text-[16px] tracking-tight group-hover:text-blue-600 transition-colors flex-1 pr-1">
             {name}
           </h3>
           <span
-            className={`px-3 py-1 rounded-full text-[13px] font-extrabold tracking-wide shrink-0 ${badgeClass}`}
+            className={`px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide shrink-0 max-w-[50%] truncate text-center ${badgeClass}`}
+            title={isEmpty ? 'Awaiting Data' : statusLabel || (isHighRisk ? 'Critical' : isModerateRisk ? 'Attention' : 'Optimal')}
           >
             {isEmpty ? 'Awaiting Data' : statusLabel || (isHighRisk ? 'Critical' : isModerateRisk ? 'Attention' : 'Optimal')}
           </span>
@@ -139,20 +140,20 @@ export const ParameterRiskCard: React.FC<ParameterRiskCardProps> = ({
         </div>
 
         {/* Marker & Range labels */}
-        <div className="flex justify-between items-center text-[13px] text-slate-600 mt-2 font-bold">
-          <span>Lower limit</span>
-          <span className="text-slate-800 font-extrabold text-[13.5px]">
+        <div className="flex justify-between items-center text-xs text-slate-600 mt-2 font-bold">
+          <span className="shrink-0">Lower limit</span>
+          <span className="text-slate-800 font-extrabold text-[12.5px] px-1 truncate text-center max-w-[55%]">
             {referenceRange.text || 'Normal Zone'}
           </span>
-          <span>Upper limit</span>
+          <span className="shrink-0">Upper limit</span>
         </div>
 
         {/* Explanatory footnote */}
-        <p className="text-[13px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between font-normal">
+        <p className="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between font-normal">
           <span className="truncate pr-1">
             {notes || 'Bars compare your results with reference thresholds, not percentage of deficiency.'}
           </span>
-          <span className="text-blue-600 font-bold text-[13.5px] shrink-0 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+          <span className="text-blue-600 font-bold text-xs shrink-0 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
             {isEmpty ? 'Preview' : 'Details'} <ChevronRight className="w-4 h-4" />
           </span>
         </p>

@@ -50,7 +50,7 @@ export const demoDoctors: Doctor[] = [
     reviewCount: 219,
     consultationFee: 40,
     currency: '$',
-    avatar: 'https://images.unsplash.com/photo-1594824813680-49619c961e9f?w=150&auto=format&fit=crop&q=80',
+    avatar: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=150&auto=format&fit=crop&q=80',
     status: 'online',
     hospital: 'University Integrative Health Clinic',
     about: 'Specializes in holistic internal medicine, food as medicine, evidence-based nutraceutical supplementation, and chronic fatigue management.',
