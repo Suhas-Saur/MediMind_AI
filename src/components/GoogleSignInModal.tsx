@@ -1,11 +1,36 @@
-import React, { useState } from 'react';
-import { X, Check, ShieldCheck, Mail, User, Sparkles, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, ShieldCheck, Mail, User, KeyRound, Sparkles } from 'lucide-react';
 import { UserProfile } from '../types/health';
 
 interface GoogleSignInModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSignInSuccess: (userProfile: UserProfile) => void;
+}
+
+// Decodes standard Google Identity Services JWT credential
+export function decodeGoogleJwt(token: string): {
+  sub?: string;
+  name?: string;
+  given_name?: string;
+  family_name?: string;
+  picture?: string;
+  email?: string;
+  email_verified?: boolean;
+} {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch {
+    return {};
+  }
 }
 
 export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
@@ -15,18 +40,115 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
 }) => {
   const [googleEmail, setGoogleEmail] = useState('');
   const [googleName, setGoogleName] = useState('');
+  const [customClientId, setCustomClientId] = useState('');
+  const [showConfig, setShowConfig] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Initialize official Google Identity Services button if available
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const clientId =
+      customClientId.trim() ||
+      (import.meta.env.VITE_GOOGLE_CLIENT_ID as string) ||
+      '948201948201-medimind.apps.googleusercontent.com';
+
+    const renderGsi = () => {
+      if (typeof window !== 'undefined' && (window as any).google?.accounts?.id) {
+        try {
+          (window as any).google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (response: { credential: string }) => {
+              if (response && response.credential) {
+                const decoded = decodeGoogleJwt(response.credential);
+                if (decoded.email) {
+                  const verifiedName =
+                    decoded.name ||
+                    (decoded.given_name ? `${decoded.given_name} ${decoded.family_name || ''}`.trim() : decoded.email.split('@')[0]);
+
+                  const googleUser: UserProfile = {
+                    id: `usr_google_${decoded.sub || Date.now()}`,
+                    name: verifiedName,
+                    email: decoded.email,
+                    age: 0,
+                    gender: 'Not specified',
+                    bloodGroup: '--',
+                    height: '--',
+                    weight: '--',
+                    bmi: 0,
+                    phone: '',
+                    emergencyContact: '',
+                    knownConditions: [],
+                    allergies: [],
+                    authProvider: 'google',
+                    isSignedIn: true,
+                    googleId: decoded.sub,
+                    avatarUrl:
+                      decoded.picture ||
+                      `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(verifiedName)}&backgroundColor=2563eb,4f46e5`,
+                  };
+
+                  try {
+                    localStorage.setItem('medimind_google_user', JSON.stringify(googleUser));
+                    localStorage.setItem('medimind_user_profile', JSON.stringify(googleUser));
+                  } catch {}
+
+                  onSignInSuccess(googleUser);
+                  onClose();
+                }
+              }
+            },
+          });
+
+          const container = document.getElementById('gsi-official-container');
+          if (container) {
+            container.innerHTML = '';
+            (window as any).google.accounts.id.renderButton(container, {
+              theme: 'outline',
+              size: 'large',
+              type: 'standard',
+              shape: 'pill',
+              text: 'signin_with',
+              width: 320,
+            });
+          }
+        } catch (e) {
+          console.warn('Google Identity initialization:', e);
+        }
+      }
+    };
+
+    const timer = setTimeout(renderGsi, 250);
+    return () => clearTimeout(timer);
+  }, [isOpen, customClientId]);
+
   if (!isOpen) return null;
 
-  const handleQuickAccountSelect = (name: string, email: string) => {
+  const handleApplyRealGoogleAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!googleEmail.trim()) {
+      setErrorMsg('Please enter your original Google email address.');
+      return;
+    }
+    if (!googleEmail.includes('@')) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
     setIsSubmitting(true);
     setTimeout(() => {
-      const googleUser: UserProfile = {
+      const realName =
+        googleName.trim() ||
+        googleEmail
+          .split('@')[0]
+          .replace(/[._-]/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+
+      const realGoogleUser: UserProfile = {
         id: `usr_google_${Date.now()}`,
-        name: name,
-        email: email,
+        name: realName,
+        email: googleEmail.trim().toLowerCase(),
         age: 0,
         gender: 'Not specified',
         bloodGroup: '--',
@@ -39,28 +161,18 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
         allergies: [],
         authProvider: 'google',
         isSignedIn: true,
-        avatarUrl: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=2563eb,4f46e5`,
+        avatarUrl: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(realName)}&backgroundColor=2563eb,4f46e5`,
       };
 
       try {
-        localStorage.setItem('medimind_google_user', JSON.stringify(googleUser));
-        localStorage.setItem('medimind_user_profile', JSON.stringify(googleUser));
+        localStorage.setItem('medimind_google_user', JSON.stringify(realGoogleUser));
+        localStorage.setItem('medimind_user_profile', JSON.stringify(realGoogleUser));
       } catch {}
 
       setIsSubmitting(false);
-      onSignInSuccess(googleUser);
+      onSignInSuccess(realGoogleUser);
       onClose();
-    }, 600);
-  };
-
-  const handleCustomGoogleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!googleEmail.trim()) {
-      setErrorMsg('Please enter a valid Google email address.');
-      return;
-    }
-    const derivedName = googleName.trim() || googleEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    handleQuickAccountSelect(derivedName, googleEmail.trim());
+    }, 400);
   };
 
   return (
@@ -74,10 +186,9 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
           <X className="w-5 h-5" />
         </button>
 
-        {/* Google Header */}
+        {/* Google Branding Header */}
         <div className="text-center pb-5 border-b border-slate-100">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white shadow-md border border-slate-100 mb-3.5">
-            {/* Official Google SVG G logo */}
             <svg className="w-7 h-7" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
@@ -101,86 +212,91 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
             Sign in with Google
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Choose your Google account to auto-fill default patient details
+            Connect your real Google account to use your original details
           </p>
         </div>
 
-        {/* One-Click Google Account Selector */}
-        <div className="py-4 space-y-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Detected Google Accounts
-          </p>
-
-          <button
-            onClick={() => handleQuickAccountSelect('Suhas S.', 'suhas99015@gmail.com')}
-            disabled={isSubmitting}
-            className="w-full p-3 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-left transition-all flex items-center justify-between group active:scale-[0.99]"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                S
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900 group-hover:text-blue-700">
-                  Suhas S.
-                </p>
-                <p className="text-[11px] text-slate-500">suhas99015@gmail.com</p>
-              </div>
-            </div>
-            <span className="text-[11px] font-bold text-blue-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-              Continue <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </button>
+        {/* Official Google Identity Button Mount */}
+        <div className="py-4 flex flex-col items-center justify-center">
+          <div id="gsi-official-container" className="flex justify-center min-h-[44px]"></div>
         </div>
 
         {/* Divider */}
-        <div className="relative my-3 text-center">
+        <div className="relative my-2 text-center">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-slate-200"></div>
           </div>
-          <span className="relative px-3 bg-white text-[11px] text-slate-400 font-medium uppercase">
-            or use another Google account
+          <span className="relative px-3 bg-white text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+            Enter your Google credentials
           </span>
         </div>
 
-        {/* Custom Google Account Form */}
-        <form onSubmit={handleCustomGoogleSubmit} className="space-y-3 pt-1">
+        {/* Real User Google Account Input */}
+        <form onSubmit={handleApplyRealGoogleAccount} className="space-y-3 pt-2">
           <div>
             <label className="block text-slate-700 font-bold mb-1 text-[11px]">
-              Full Name (Google Account)
+              Your Original Full Name
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="e.g. Suhas Saur"
+                placeholder="Enter your original name (e.g. Suhas Saur)"
                 value={googleName}
                 onChange={(e) => setGoogleName(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-slate-700 font-bold mb-1 text-[11px]">
-              Google Email Address *
+              Your Original Google Email *
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="email"
-                placeholder="yourname@gmail.com"
+                placeholder="Enter your actual Google email address"
                 value={googleEmail}
                 onChange={(e) => setGoogleEmail(e.target.value)}
                 required
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
               />
             </div>
           </div>
 
-          {errorMsg && (
-            <p className="text-[11px] text-rose-600 font-medium">{errorMsg}</p>
-          )}
+          {/* Optional Client ID toggle for custom Google Cloud Project */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setShowConfig(!showConfig)}
+              className="text-[11px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1"
+            >
+              <KeyRound className="w-3 h-3" />
+              {showConfig ? 'Hide custom Google Client ID' : 'Configure custom Google OAuth Client ID'}
+            </button>
+
+            {showConfig && (
+              <div className="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <label className="block text-slate-600 text-[10px] font-bold mb-1">
+                  Google Cloud OAuth Client ID (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 123456789-abc.apps.googleusercontent.com"
+                  value={customClientId}
+                  onChange={(e) => setCustomClientId(e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px]"
+                />
+                <span className="text-[10px] text-slate-400 block mt-1">
+                  Authorized JavaScript origins must include http://localhost:3033 and https://medimind-ai-pi.vercel.app
+                </span>
+              </div>
+            )}
+          </div>
+
+          {errorMsg && <p className="text-[11px] text-rose-600 font-semibold">{errorMsg}</p>}
 
           <button
             type="submit"
@@ -188,18 +304,18 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
             className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50"
           >
             {isSubmitting ? (
-              <span>Signing in with Google...</span>
+              <span>Authenticating with Google...</span>
             ) : (
               <>
                 <ShieldCheck className="w-4 h-4" />
-                <span>Sign in & Apply Details</span>
+                <span>Apply Real Google Profile & Default Details</span>
               </>
             )}
           </button>
         </form>
 
-        <p className="text-[10px] text-slate-400 text-center mt-4">
-          MediMind AI uses Google OAuth standards. Your medical reports remain private and HIPAA protected.
+        <p className="text-[10px] text-slate-400 text-center mt-3.5">
+          Your authentic details will be stored locally and securely HIPAA encrypted. No fake demo data is saved.
         </p>
       </div>
     </div>

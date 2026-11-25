@@ -213,7 +213,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Full Name</label>
             <input
               type="text"
-              placeholder="e.g. John Doe"
+              placeholder="Enter your full name (or Sign in with Google)"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
@@ -335,7 +335,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <label className="block text-slate-700 font-semibold mb-1 text-[11px]">Email Address</label>
             <input
               type="email"
-              placeholder="e.g. yourname@example.com"
+              placeholder="Enter your Google email address"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"

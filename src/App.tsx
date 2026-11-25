@@ -39,7 +39,15 @@ export function App() {
   const [user, setUser] = useState<UserProfile>(() => {
     try {
       const saved = localStorage.getItem('medimind_user_profile');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.name && (parsed.name.includes('Johnathan') || parsed.name.includes('Miller') || parsed.id === 'usr_001')) {
+          localStorage.removeItem('medimind_user_profile');
+          localStorage.removeItem('medimind_google_user');
+          return defaultUserProfile;
+        }
+        return parsed;
+      }
     } catch {}
     return defaultUserProfile;
   });
