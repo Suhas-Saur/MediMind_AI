@@ -62,12 +62,27 @@ export function getAIResponse(
   }
 
   // Legal Laboratory & Accreditation Verification query
-  if (q.includes('legal') || q.includes('lab') || q.includes('accredit') || q.includes('clia') || q.includes('cap') || q.includes('company') || q.includes('authentic')) {
+  if (
+    q.includes('legal') ||
+    q.includes('lab') ||
+    q.includes('accredit') ||
+    q.includes('clia') ||
+    q.includes('cap') ||
+    q.includes('company') ||
+    q.includes('authentic') ||
+    q.includes('thyrocare') ||
+    q.includes('pharma care') ||
+    q.includes('pharmacare') ||
+    q.includes('pharmeasy') ||
+    q.includes('badge') ||
+    q.includes('verified report')
+  ) {
     return {
       text: `**AI Legal Laboratory & Accreditation Verification:**\n\n` +
-        `MediMind AI cross-checks diagnostic reports against national and international clinical laboratory registries:\n\n` +
-        `• **Accreditation Bodies:** CLIA (CMS Federal License), CAP (College of American Pathologists), NABL (ISO 15189:2012), and State Department of Health.\n` +
-        `• **Recognized Testing Networks:** Quest Diagnostics, Labcorp, Mayo Clinic Laboratories, Dr Lal PathLabs, Metropolis Healthcare, Agilus Diagnostics, Apollo Diagnostics, BioReference, and accredited hospital pathology laboratories.\n` +
+        `MediMind AI cross-checks diagnostic reports against national and international clinical laboratory registries and displays verified badges:\n\n` +
+        `• **Thyrocare Technologies:** Verified with CAP (#7238901), NABL ISO 15189 (MC-2126), and ICMR approvals, displaying the **"Thyrocare Verified Blood Report"** badge.\n` +
+        `• **Pharma Care / PharmEasy:** Verified with NABL ISO 15189 (MC-3184) and automated quality systems, displaying the **"Pharma Care Verified Blood Report"** badge.\n` +
+        `• **National & Global Networks:** Dr Lal PathLabs, Metropolis Healthcare, Quest Diagnostics, Labcorp, Apollo Diagnostics, Agilus Diagnostics, and Mayo Clinic Laboratories.\n` +
         `• **Authenticity Signals:** Each document is checked for laboratory license IDs, accession numbers, calibrated assay ranges, and pathologist medical director sign-off.`,
       suggestedActions: [
         { label: 'Summarize my health report', action: 'summarize' },

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { HealthReport, HealthParameter, UserProfile, SummaryMetrics, AIHealthRisk } from '../types/health';
 import { exportHealthSummaryPDF } from '../services/pdfExport';
+import { LabVerificationBadge } from '../components/LabVerificationBadge';
 
 interface HealthRecordsViewProps {
   reports: HealthReport[];
@@ -114,9 +115,13 @@ export const HealthRecordsView: React.FC<HealthRecordsViewProps> = ({
                       </div>
                     </div>
 
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                      Verified
-                    </span>
+                    {rep.labVerification ? (
+                      <LabVerificationBadge size="sm" labVerification={rep.labVerification} />
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        Verified
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-3 space-y-1 text-xs text-slate-600">

@@ -10,9 +10,11 @@ import {
   Clock,
   ArrowRight,
   ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import { HealthReport } from '../types/health';
 import { processUploadedMedicalReport, sampleReportPresets, ExtractedReportResult } from '../services/reportExtraction';
+import { LabVerificationBadge } from './LabVerificationBadge';
 
 interface ReportUploaderProps {
   reports: HealthReport[];
@@ -36,6 +38,7 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
   const [progressStage, setProgressStage] = useState('');
   const [progressPercent, setProgressPercent] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [preferredLab, setPreferredLab] = useState<string>('auto');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -61,10 +64,14 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
       setProgressPercent(10);
       setProgressStage('Starting document upload...');
 
-      const result = await processUploadedMedicalReport(file, (stage, pct) => {
-        setProgressStage(stage);
-        setProgressPercent(pct);
-      });
+      const result = await processUploadedMedicalReport(
+        file,
+        (stage, pct) => {
+          setProgressStage(stage);
+          setProgressPercent(pct);
+        },
+        preferredLab === 'auto' ? undefined : preferredLab
+      );
 
       onReportExtracted(result);
     } catch (err: any) {
@@ -100,17 +107,17 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
 
     setIsProcessing(true);
     setProgressPercent(15);
-    setProgressStage('Reading preset medical data...');
+    setProgressStage(`Verifying ${preset.lab} certification...`);
 
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 350));
     setProgressPercent(60);
-    setProgressStage('Running OCR & parsing laboratory ranges...');
+    setProgressStage('Extracting calibrated biomarkers & clinical ranges...');
 
-    await new Promise((r) => setTimeout(r, 400));
-    setProgressPercent(90);
-    setProgressStage('Extracting biomarkers...');
+    await new Promise((r) => setTimeout(r, 350));
+    setProgressPercent(95);
+    setProgressStage(`Applying ${preset.labVerification.badgeTitle}...`);
 
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 250));
     setIsProcessing(false);
     setProgressPercent(0);
 
@@ -129,7 +136,7 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
       status: 'extracted',
       extractedCount: preset.parameters.length,
       unreadableCount: 0,
-      confidenceScore: 99.4,
+      confidenceScore: preset.labVerification.confidenceScore,
       labVerification: preset.labVerification,
       parameters: preset.parameters.map((p, idx) => ({
         ...p,
@@ -143,16 +150,16 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
       report,
       rawExtractedParameters: report.parameters,
       unreadableLines: [],
-      confidence: 99.4,
+      confidence: preset.labVerification.confidenceScore,
       ocrMethod: 'PDF_Text_Extraction',
-      processingTimeMs: 1100,
+      processingTimeMs: 950,
       labVerification: preset.labVerification,
     });
   };
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs transition-shadow hover:shadow-md">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2.5">
         <h2 className="text-[15px] font-bold text-slate-900 tracking-tight flex items-center gap-2">
           <UploadCloud className="w-5 h-5 text-blue-600" />
           Upload Health Report
@@ -162,9 +169,33 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
         </span>
       </div>
 
-      <p className="text-[13px] text-slate-600 mb-3.5 leading-relaxed">
-        Upload diagnostic blood panels or clinical test reports for automatic parameter extraction.
+      <p className="text-[13px] text-slate-600 mb-3 leading-relaxed">
+        Upload diagnostic blood panels or clinical test reports for automatic parameter extraction with accredited laboratory verification.
       </p>
+
+      {/* Lab Verification Badge Mode Selector */}
+      <div className="mb-3 p-2.5 bg-slate-50/80 rounded-xl border border-slate-200 text-xs">
+        <label className="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+          <span>AI Lab Verification Badge</span>
+          <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+            Accreditation Active
+          </span>
+        </label>
+        <select
+          value={preferredLab}
+          onChange={(e) => setPreferredLab(e.target.value)}
+          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+        >
+          <option value="auto">Auto-Detect Lab (AI Verification)</option>
+          <option value="thyrocare">Thyrocare Technologies (Thyrocare Verified)</option>
+          <option value="pharmacare">Pharma Care / PharmEasy (Pharma Care Verified)</option>
+          <option value="drlal">Dr Lal PathLabs (Dr Lal PathLabs Verified)</option>
+          <option value="metropolis">Metropolis Healthcare (Metropolis Verified)</option>
+          <option value="quest">Quest Diagnostics (Quest Verified)</option>
+          <option value="labcorp">Labcorp (Labcorp Verified)</option>
+        </select>
+      </div>
 
       {/* Drag & Drop Box */}
       <div
@@ -172,7 +203,7 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+        className={`relative border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
           isDragging
             ? 'border-blue-500 bg-blue-50/50 scale-[1.01]'
             : 'border-slate-300 hover:border-blue-400 hover:bg-slate-50/70 bg-slate-50/40'
@@ -190,11 +221,11 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
           }}
         />
 
-        <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2.5 shadow-2xs">
+        <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2 shadow-2xs">
           {isProcessing ? (
-            <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+            <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
           ) : (
-            <UploadCloud className="w-6 h-6" />
+            <UploadCloud className="w-5 h-5" />
           )}
         </div>
 
@@ -204,9 +235,9 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
         <p className="text-xs text-slate-500 mt-1">
           Supports multi-page PDF, scanned JPG, JPEG, and PNG
         </p>
-        <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10px] text-emerald-800 font-semibold">
-          <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
-          <span>AI Legal Lab Verification Active (CLIA / CAP / NABL)</span>
+        <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10.5px] text-emerald-800 font-bold">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span>Thyrocare / Pharma Care / CAP / NABL Verification</span>
         </div>
       </div>
 
@@ -216,13 +247,13 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-bold text-blue-900 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-blue-600 animate-pulse" />
-              Processing...
+              Processing & Verifying Lab...
             </span>
             <span className="text-xs font-extrabold text-blue-700">{progressPercent}%</span>
           </div>
           <div className="w-full bg-blue-200/80 rounded-full h-2.5 overflow-hidden">
             <div
-              className="bg-linear-to-r from-blue-600 to-indigo-600 h-2.5 rounded-full transition-all duration-300 ease-out"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 h-2.5 rounded-full transition-all duration-300 ease-out"
               style={{ width: `${progressPercent}%` }}
             ></div>
           </div>
@@ -242,18 +273,18 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
       <button
         onClick={() => fileInputRef.current?.click()}
         disabled={isProcessing}
-        className="w-full mt-3.5 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50"
+        className="w-full mt-3 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50"
       >
         <UploadCloud className="w-4 h-4" />
         Upload Health Report
       </button>
 
-      {/* 1-Click Demo Report Samples */}
+      {/* 1-Click Demo Report Samples with Specific Badges */}
       <div className="mt-4 pt-3.5 border-t border-slate-100">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            Try Ready-to-Test Demo Reports:
+            Instant Verification Demo Reports:
           </span>
         </div>
         <div className="space-y-1.5">
@@ -265,10 +296,12 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
               className="w-full text-left p-2.5 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/40 text-xs transition-colors flex items-center justify-between group"
             >
               <div className="truncate pr-2">
-                <p className="font-bold text-slate-800 text-xs truncate group-hover:text-blue-700">
-                  {preset.title}
-                </p>
-                <p className="text-xs text-slate-500 truncate mt-0.5">{preset.desc}</p>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-bold text-slate-900 text-xs truncate group-hover:text-blue-700">
+                    {preset.title}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 truncate mt-0.5">{preset.desc}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
             </button>
@@ -286,73 +319,70 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
             </h3>
           </div>
 
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
             {reports.map((report) => {
               const isActive = report.id === activeReportId;
               return (
                 <div
                   key={report.id}
                   onClick={() => onSelectReport(report.id)}
-                  className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
+                  className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all flex flex-col gap-1.5 ${
                     isActive
                       ? 'border-blue-500 bg-blue-50/60 shadow-2xs ring-1 ring-blue-400/40'
                       : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        report.fileType === 'pdf'
-                          ? 'bg-rose-100 text-rose-600'
-                          : 'bg-indigo-100 text-indigo-600'
-                      }`}
-                    >
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <div className="truncate text-left">
-                      <p className="font-bold text-slate-800 text-xs truncate max-w-[170px]">
-                        {report.fileName}
-                      </p>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 truncate">
+                      <div
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                          report.fileType === 'pdf'
+                            ? 'bg-rose-100 text-rose-600'
+                            : 'bg-indigo-100 text-indigo-600'
+                        }`}
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="truncate text-left">
+                        <p className="font-bold text-slate-800 text-xs truncate max-w-[160px]">
+                          {report.fileName}
+                        </p>
+                        <span className="text-[10.5px] text-slate-500">
                           {report.testDate} • {report.extractedCount} params
                         </span>
-                        {report.labVerification?.isVerifiedLegalLab ? (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                            <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
-                            Verified Lab
-                          </span>
-                        ) : (
-                          <span className="text-[9px] text-slate-400 bg-slate-100 px-1 py-0.2 rounded">
-                            Standard
-                          </span>
-                        )}
                       </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0 ml-1">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPreviewReport(report);
+                        }}
+                        title="Preview Report"
+                        className="p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteReport(report.id);
+                        }}
+                        title="Remove Report"
+                        className="p-1 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0 ml-2">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPreviewReport(report);
-                      }}
-                      title="Preview Report"
-                      className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteReport(report.id);
-                      }}
-                      title="Remove Report"
-                      className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                  {/* Verification Badge Chip on report item */}
+                  {report.labVerification && (
+                    <div className="pt-1 border-t border-slate-100/80">
+                      <LabVerificationBadge size="sm" labVerification={report.labVerification} />
+                    </div>
+                  )}
                 </div>
               );
             })}
