@@ -2,7 +2,7 @@ import { HealthParameter, HealthReport, UserProfile } from '../types/health';
 
 export const defaultUserProfile: UserProfile = {
   id: 'usr_default',
-  name: 'Patient Profile',
+  name: '',
   age: 0,
   gender: 'Not specified',
   bloodGroup: '--',
@@ -14,6 +14,8 @@ export const defaultUserProfile: UserProfile = {
   emergencyContact: '',
   knownConditions: [],
   allergies: [],
+  authProvider: 'guest',
+  isSignedIn: false,
 };
 
 export const demoUserProfile: UserProfile = defaultUserProfile;

@@ -13,6 +13,7 @@ import { DoctorChatModal } from './components/DoctorChatModal';
 import { VideoConsultationModal } from './components/VideoConsultationModal';
 import { AppointmentSchedulerModal } from './components/AppointmentSchedulerModal';
 import { ParameterDetailModal } from './components/ParameterDetailModal';
+import { GoogleSignInModal } from './components/GoogleSignInModal';
 
 import {
   defaultUserProfile,
@@ -66,6 +67,24 @@ export function App() {
 
   const [paramDetailModalOpen, setParamDetailModalOpen] = useState(false);
   const [selectedParamForDetail, setSelectedParamForDetail] = useState<HealthParameter | null>(null);
+
+  const [googleModalOpen, setGoogleModalOpen] = useState(false);
+
+  // Google Sign-In handlers
+  const handleSignInSuccess = (googleUser: UserProfile) => {
+    setUser(googleUser);
+    try {
+      localStorage.setItem('medimind_user_profile', JSON.stringify(googleUser));
+    } catch {}
+  };
+
+  const handleSignOut = () => {
+    setUser(defaultUserProfile);
+    try {
+      localStorage.removeItem('medimind_google_user');
+      localStorage.removeItem('medimind_user_profile');
+    } catch {}
+  };
 
   // Dynamically calculate clinical metrics & risks
   const metrics = useMemo(() => calculateSummaryMetrics(parameters), [parameters]);
@@ -184,6 +203,8 @@ export function App() {
         parameters={parameters}
         risks={risks}
         onOpenBooking={() => handleOpenBooking()}
+        onOpenGoogleSignIn={() => setGoogleModalOpen(true)}
+        onSignOut={handleSignOut}
       />
 
       {/* Main View Display */}
@@ -250,6 +271,8 @@ export function App() {
             reports={reports}
             appointments={appointments}
             onUpdateUser={setUser}
+            onOpenGoogleSignIn={() => setGoogleModalOpen(true)}
+            onSignOut={handleSignOut}
           />
         )}
       </main>
@@ -319,6 +342,13 @@ export function App() {
         isOpen={paramDetailModalOpen}
         onClose={() => setParamDetailModalOpen(false)}
         onConsultDoctor={handleConsultDoctorFromParam}
+      />
+
+      {/* 7. Google Sign-In Authentication Modal */}
+      <GoogleSignInModal
+        isOpen={googleModalOpen}
+        onClose={() => setGoogleModalOpen(false)}
+        onSignInSuccess={handleSignInSuccess}
       />
     </div>
   );

@@ -12,7 +12,7 @@ import { AIChatbot } from '../components/AIChatbot';
 import { DoctorConnect } from '../components/DoctorConnect';
 import { ExtractedReportResult } from '../services/reportExtraction';
 import { emptyBaselineParameters } from '../data/demoHealthData';
-import { Stethoscope, Sparkles, RotateCcw, Filter, CheckCircle2 } from 'lucide-react';
+import { Stethoscope, Sparkles, RotateCcw, Filter, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 interface DashboardViewProps {
   reports: HealthReport[];
@@ -227,6 +227,67 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </button>
               )}
             </div>
+          )}
+
+          {/* Active Report Legal Laboratory Verification Banner */}
+          {!isEmpty && reports.length > 0 && (
+            (() => {
+              const activeReport = reports.find((r) => r.id === activeReportId) || reports[0];
+              const labVerif = activeReport?.labVerification;
+              if (!labVerif) return null;
+              return (
+                <div
+                  className={`p-4 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
+                    labVerif.isVerifiedLegalLab
+                      ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                      : 'bg-amber-50/70 border-amber-200 text-amber-950'
+                  }`}
+                >
+                  <div className="flex items-start sm:items-center gap-3">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
+                        labVerif.isVerifiedLegalLab
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-amber-500 text-white'
+                      }`}
+                    >
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-extrabold text-[14px] text-slate-900">
+                          {labVerif.labName}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            labVerif.isVerifiedLegalLab
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              : 'bg-amber-100 text-amber-800 border-amber-300'
+                          }`}
+                        >
+                          {labVerif.isVerifiedLegalLab
+                            ? 'Legally Verified Blood Testing Laboratory'
+                            : 'Unverified Laboratory Accreditation'}
+                        </span>
+                      </div>
+                      <p className="text-[11.5px] text-slate-600 mt-0.5">
+                        {labVerif.accreditationBody}{' '}
+                        {labVerif.licenseNumber && (
+                          <span className="font-mono font-medium">({labVerif.licenseNumber})</span>
+                        )}
+                        {' • '}Pathologist: {labVerif.signoffPathologist}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-left sm:text-right shrink-0">
+                    <span className="font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 text-xs shadow-2xs inline-block">
+                      {labVerif.confidenceScore}% Legal Lab Authenticated
+                    </span>
+                  </div>
+                </div>
+              );
+            })()
           )}
 
           {/* A. Overall Health Summary (4 Cards) */}

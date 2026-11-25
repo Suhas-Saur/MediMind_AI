@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Clock,
   ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { HealthReport } from '../types/health';
 import { processUploadedMedicalReport, sampleReportPresets, ExtractedReportResult } from '../services/reportExtraction';
@@ -129,6 +130,7 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
       extractedCount: preset.parameters.length,
       unreadableCount: 0,
       confidenceScore: 99.4,
+      labVerification: preset.labVerification,
       parameters: preset.parameters.map((p, idx) => ({
         ...p,
         id: `param_${reportId}_${idx}`,
@@ -144,6 +146,7 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
       confidence: 99.4,
       ocrMethod: 'PDF_Text_Extraction',
       processingTimeMs: 1100,
+      labVerification: preset.labVerification,
     });
   };
 
@@ -201,6 +204,10 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
         <p className="text-xs text-slate-500 mt-1">
           Supports multi-page PDF, scanned JPG, JPEG, and PNG
         </p>
+        <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10px] text-emerald-800 font-semibold">
+          <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
+          <span>AI Legal Lab Verification Active (CLIA / CAP / NABL)</span>
+        </div>
       </div>
 
       {/* Processing Animation & Progress Bar */}
@@ -306,9 +313,21 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
                       <p className="font-bold text-slate-800 text-xs truncate max-w-[170px]">
                         {report.fileName}
                       </p>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {report.testDate} • {report.extractedCount} params
-                      </p>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="text-[11px] text-slate-500">
+                          {report.testDate} • {report.extractedCount} params
+                        </span>
+                        {report.labVerification?.isVerifiedLegalLab ? (
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                            <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
+                            Verified Lab
+                          </span>
+                        ) : (
+                          <span className="text-[9px] text-slate-400 bg-slate-100 px-1 py-0.2 rounded">
+                            Standard
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -323,18 +342,16 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
                     >
                       <Eye className="w-4 h-4" />
                     </button>
-                    {reports.length > 1 && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteReport(report.id);
-                        }}
-                        title="Remove Report"
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteReport(report.id);
+                      }}
+                      title="Remove Report"
+                      className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               );

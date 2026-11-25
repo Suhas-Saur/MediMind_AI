@@ -116,10 +116,81 @@ export const ExtractionReviewModal: React.FC<ExtractionReviewModalProps> = ({
           </button>
         </div>
 
+        {/* Legal Laboratory & Accreditation Verification Card */}
+        {extractionResult.labVerification && (
+          <div
+            className={`my-2 p-3.5 rounded-xl border text-xs shrink-0 ${
+              extractionResult.labVerification.isVerifiedLegalLab
+                ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+                : 'bg-amber-50/80 border-amber-200 text-amber-950'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck
+                  className={`w-5 h-5 shrink-0 ${
+                    extractionResult.labVerification.isVerifiedLegalLab
+                      ? 'text-emerald-600'
+                      : 'text-amber-600'
+                  }`}
+                />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-extrabold text-xs tracking-tight">
+                      {extractionResult.labVerification.isVerifiedLegalLab
+                        ? 'AI Verified: Legal Diagnostic Laboratory'
+                        : 'Unverified Laboratory Issuer'}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        extractionResult.labVerification.isVerifiedLegalLab
+                          ? 'bg-emerald-200/70 text-emerald-800'
+                          : 'bg-amber-200/70 text-amber-800'
+                      }`}
+                    >
+                      {extractionResult.labVerification.labName}
+                    </span>
+                  </div>
+                  <p className="text-[11px] opacity-90 mt-0.5">
+                    {extractionResult.labVerification.accreditationBody}{' '}
+                    {extractionResult.labVerification.licenseNumber && (
+                      <span className="font-mono font-semibold">
+                        ({extractionResult.labVerification.licenseNumber})
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-[11px] font-bold text-emerald-700 bg-white/80 px-2 py-0.5 rounded-lg border border-emerald-200 shrink-0">
+                {extractionResult.labVerification.confidenceScore}% Validated
+              </span>
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed border-t border-emerald-200/60 pt-2 opacity-95">
+              {extractionResult.labVerification.verificationMessage}
+            </p>
+
+            {extractionResult.labVerification.verifiedFeatures.length > 0 && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {extractionResult.labVerification.verifiedFeatures.map((feat, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1 text-[10px] bg-white/70 px-2 py-0.5 rounded-md font-medium border border-emerald-200/50"
+                  >
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                    {feat}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Verification Alert Banner */}
-        <div className="my-3 p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-900 text-xs flex items-start gap-2.5 shrink-0">
+        <div className="my-2 p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-900 text-xs flex items-start gap-2.5 shrink-0">
           <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-          <div className="leading-relaxed">
+          <div className="leading-relaxed text-[11px]">
             <span className="font-semibold">Review before saving:</span> Please review the extracted
             biomarkers, units, and laboratory reference ranges below. You can directly edit any numbers
             or correct missing values before they populate your dashboard.

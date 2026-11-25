@@ -1,3 +1,5 @@
+import { LabVerificationResult } from '../services/labVerification';
+
 export type RiskLevel = 'normal' | 'attention' | 'moderate' | 'high';
 export type ParameterStatus = 'optimal' | 'normal' | 'borderline' | 'low' | 'high' | 'severe_deficiency' | 'critical_high';
 export type ParameterCategory = 'blood_sugar' | 'blood_pressure' | 'vitamins' | 'lipids' | 'cbc' | 'renal' | 'thyroid' | 'other';
@@ -47,6 +49,7 @@ export interface HealthReport {
   parameters: HealthParameter[];
   previewUrl?: string;
   summaryText?: string;
+  labVerification?: LabVerificationResult;
 }
 
 export interface AIHealthRisk {
@@ -102,4 +105,8 @@ export interface UserProfile {
   emergencyContact: string;
   knownConditions: string[];
   allergies: string[];
+  avatarUrl?: string;
+  authProvider?: 'google' | 'guest';
+  googleId?: string;
+  isSignedIn?: boolean;
 }

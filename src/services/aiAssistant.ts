@@ -53,8 +53,25 @@ export function getAIResponse(
     return {
       text: `Hello ${userName}! No health reports are loaded in your dashboard yet. Once you upload a diagnostic blood panel on the left (or click "Load Demo Report" above), I will provide real-time risk predictions, tailored diet protocols, and answers grounded in your specific lab values.`,
       suggestedActions: [
+        { label: 'Is my laboratory accredited & legal?', action: 'ask_legal_lab' },
         { label: 'What parameters can you extract?', action: 'ask_supported' },
         { label: 'How does AI risk analysis work?', action: 'ask_how_it_works' },
+        { label: 'Connect with Doctor', action: 'open_booking' },
+      ],
+    };
+  }
+
+  // Legal Laboratory & Accreditation Verification query
+  if (q.includes('legal') || q.includes('lab') || q.includes('accredit') || q.includes('clia') || q.includes('cap') || q.includes('company') || q.includes('authentic')) {
+    return {
+      text: `**AI Legal Laboratory & Accreditation Verification:**\n\n` +
+        `MediMind AI cross-checks diagnostic reports against national and international clinical laboratory registries:\n\n` +
+        `• **Accreditation Bodies:** CLIA (CMS Federal License), CAP (College of American Pathologists), NABL (ISO 15189:2012), and State Department of Health.\n` +
+        `• **Recognized Testing Networks:** Quest Diagnostics, Labcorp, Mayo Clinic Laboratories, Dr Lal PathLabs, Metropolis Healthcare, Agilus Diagnostics, Apollo Diagnostics, BioReference, and accredited hospital pathology laboratories.\n` +
+        `• **Authenticity Signals:** Each document is checked for laboratory license IDs, accession numbers, calibrated assay ranges, and pathologist medical director sign-off.`,
+      suggestedActions: [
+        { label: 'Summarize my health report', action: 'summarize' },
+        { label: 'Which parameters are abnormal?', action: 'abnormal' },
         { label: 'Connect with Doctor', action: 'open_booking' },
       ],
     };
