@@ -2,55 +2,85 @@
 ### AI-Powered Health Report Analysis, Risk Prediction & Doctor Consultation Platform
 > *"Understand Your Health. Predict Risks. Connect with Doctors."*
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel_Production-blue?style=for-the-badge&logo=vercel)](https://medimind-ai-pi.vercel.app)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-black?style=for-the-badge&logo=github)](https://github.com/Suhas-Saur/MediMind_AI)
+[![React](https://img.shields.io/badge/React_19-TypeScript-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
 ---
 
-## 🌟 Overview
+## 🌐 Live Production Demo
 
-**MediMind AI** is an intelligent, modern healthcare web application designed to bridge the gap between complex diagnostic laboratory reports and patient comprehension. MediMind AI analyzes medical test panels, visually categorizes parameters against laboratory-calibrated risk zones, predicts acute & long-term health concerns, generates personalized lifestyle/dietary guidance, and provides direct access to credentialed physicians via live chat and video telehealth consultations.
+### 🔗 **Live Demo URL:** [https://medimind-ai-pi.vercel.app](https://medimind-ai-pi.vercel.app)
+
+> **Quick Interactive Walkthrough:**
+> 1. **Empty Baseline State (Default):** The application defaults to a clean white dashboard with empty 3-zone range bars (0% gauge fill) and `--` values, awaiting medical report upload with **zero layout shuffle**.
+> 2. **1-Click Clinical Panel:** Click **`[ Load Demo Report (Oct 2026 Panel) ]`** in the top banner or choose any preset panel on the left to extract 16 biomarkers, generate real-time AI risk predictions, and display calibrated 3-zone range bars.
+> 3. **Reset to Empty:** Click **`[ Clear Dashboard (Empty State) ]`** at any time to instantly revert back to the clean baseline state.
+> 4. **Biomarker Category Filters:** Filter by *All Biomarkers (16)*, *Vitamins & Minerals*, *Blood Sugar & HbA1c*, *Blood Pressure & Cardiac*, *Lipid Profile*, or *Renal, Liver & Thyroid*.
+> 5. **Interactive Telehealth:** Test live chat, video consultation simulation, and appointment scheduling with credentialed physicians.
 
 ---
 
-## 📸 Key Architecture & Dashboard Highlights
+## 📸 Visual Dashboard Previews
 
-The application follows the healthcare SaaS 3-column desktop layout modeled after the clinical dashboard references:
+### 1. Live Intelligence Dashboard (Populated 16-Biomarker Clinical Panel)
+![MediMind AI Live Analysis Dashboard](docs/screenshots/live-analysis-dashboard.png)
+
+### 2. Empty Baseline Dashboard (Clean White Cards & Empty 0% Fill Bars)
+![MediMind AI Empty Baseline Dashboard](docs/screenshots/empty-baseline-dashboard.png)
+
+### 3. Spotlight Biomarkers Grid (Uniform 3-Zone Range Bars for Every Parameter)
+![MediMind AI Spotlight Biomarkers Grid](docs/screenshots/spotlight-biomarkers-grid.png)
+
+---
+
+## 🌟 Core System Architecture
+
+The application is structured into the healthcare SaaS 3-column desktop layout modeled after clinical dashboard standards:
 
 ### 1. Left Column: My Health Data
-- **Medical Report Upload:** Drag-and-drop or browse files (PDF, JPG, JPEG, PNG) with upload progress indicators, animated processing, file details, and 1-click ready-to-test sample clinical panels (Comprehensive Metabolic & Vitamin Panel, Lipid & Cardiac Risk Profile, Normal Health Screen).
-- **Automatic Health Parameter Extraction:** Structural OCR and PDF parsing simulation that extracts patient demographics, test names, numerical values, laboratory units, reference ranges, and test dates with confidence scoring.
-- **Extraction Review & Confirmation:** Dedicated verification modal that lets patients inspect extracted parameters, correct any values or units, and confirm before saving to their dashboard.
-- **Manual Health Data Entry:** Direct input system for individual biomarkers categorized across Blood Sugar (FBS, RBS, PPBS, HbA1c), Blood Pressure & Cardiac (Systolic, Diastolic, Heart Rate), Vitamins (D, B12), Lipids (Cholesterol, HDL, LDL, Triglycerides), CBC, Renal, and Thyroid.
+- **Medical Report Upload:** Drag-and-drop or browse files (`.pdf`, `.jpg`, `.jpeg`, `.png`) with upload progress indicator, OCR parsing animations, file details, and 1-click ready-to-test sample clinical panels (*Comprehensive Metabolic & Vitamin Panel*, *Lipid & Cardiac Check*, *Optimal Screening Panel*).
+- **Automatic Health Parameter Extraction:** Structural OCR and PDF text parsing engine that extracts patient demographics, test names, numerical values, measurement units, laboratory reference ranges, and test dates with confidence scoring.
+- **Extraction Review & Confirmation:** Verification modal allowing users to inspect extracted parameters, correct any values or units, and confirm before populating the dashboard.
+- **Manual Health Data Entry:** Structured input modal for adding individual biomarkers categorized across Blood Sugar (FBS, RBS, PPBS, HbA1c), Blood Pressure & Cardiac (Systolic, Diastolic, Heart Rate), Vitamins (D, B12), Lipids (Total Cholesterol, HDL, LDL, Triglycerides), CBC, Renal, and Thyroid.
 
 ### 2. Centre Column: Health Analytics & AI Risk Analysis
 - **Overall Health Summary:** 4 dynamic metric cards calculating:
   1. *Total Parameters Analysed*
   2. *Normal Parameters* (Green)
-  3. *Abnormal Parameters / Moderate Concern* (Amber/Yellow)
+  3. *Moderate Concern / Attention* (Amber/Yellow)
   4. *High-Risk Factors / Severe Deficiencies* (Red)
-- **Parameter-wise Risk Cards:** Faithfully reproduces the reference cards:
-  - **Vitamin D:** Displays measured **7.9 ng/mL** with "Severe deficiency" badge, clinical desired level (≥ 20-30 ng/mL), and calibrated 3-zone range bar.
-  - **Vitamin B12:** Displays measured **192 pg/mL** with "Low" badge, laboratory lower limit (211 pg/mL), and calibrated progress bar.
-  - Clickable parameter cards opening full clinical drill-downs (biological functions, dietary sources, and questions to ask your physician).
-- **Interactive Health Charts (Recharts):**
-  - *Blood Sugar & HbA1c:* Normal, Pre-diabetic, and Diabetic zones.
+- **Uniform 3-Zone Range Bar Cards:** Every single biomarker extracted from a report renders the exact same calibrated 3-zone visual range bar card:
+  - **Zone 1 (Red/Amber):** Low / Deficient Range
+  - **Zone 2 (Amber/Yellow):** Borderline / Attention Range
+  - **Zone 3 (Green):** Healthy Optimal Clinical Target
+  - **Zone 4 (Red):** High Concern / Elevated Range
+  - **Patient Marker:** Calculated position gauge with colored fill and clinical desired level text.
+  - **Interactive Details Modal:** Biological function, dietary food sources, and physician questions for every biomarker.
+- **Health Parameter Trends & Zone Analytics (Recharts):**
+  - *All Biomarkers Overview:* Comparative multi-parameter bar chart color-coded by clinical severity.
+  - *Glucose & HbA1c:* Normal, Pre-diabetic, and Diabetic zones.
   - *Blood Pressure Trends:* Systolic and Diastolic pressure area bands.
-  - *Vitamin Analysis:* Target vs deficiency zone comparisons.
-  - *Lipid Profile:* Total cholesterol, HDL, LDL, triglycerides breakdown.
-  - Multi-report longitudinal tracking vs single-measurement fallback explanation.
+  - *Vitamins D & B12:* Target vs deficiency zone comparisons.
+  - *Lipid Profile:* Total cholesterol, HDL, LDL, and triglycerides breakdown.
 - **AI-Detected Health Risk Analysis:**
-  - Automated detection of Pre-Diabetes, Stage 1/2 Hypertension, Severe Vitamin D deficiency, Low B12, and Dyslipidemia.
+  - Automated screening for Pre-Diabetes, Stage 1/2 Hypertension, Severe Vitamin D deficiency, Low B12, and Dyslipidemia.
   - Detailed reason for concern, clinical implications, and step-by-step next actions.
   - Dynamic AI health narrative summary.
 - **Doctor-Verified Recommendations:**
-  - *AI-Generated Suggestions:* Low-glycemic diet, reduced sodium, daily 30-min brisk walking, resistance training, circadian sleep regulation.
-  - *Doctor-Approved Recommendations:* Reviewed and signed by **Dr. Ayesha Khan (Cardiologist)** with green "Doctor Verified" badge and clinical comments.
+  - Tailored nutrition, sodium reduction, low-glycemic meal plans, and physical exercise protocols.
+  - Reviewed and signed by **Dr. Ayesha Khan (Cardiologist)** with green "Doctor Verified" badge.
 
 ### 3. Right Column: AI Assistant & Doctor Support
 - **MediMind AI Health Assistant:**
-  - Interactive chatbot with live access to current user parameters.
-  - Answers specific inquiries citing user values: *"Why is my Vitamin D low?"*, *"Am I prediabetic?"*, *"What foods should I eat?"*, *"Summarize my report"*.
+  - Context-aware chatbot with live access to current patient parameters.
+  - Answers specific inquiries citing user values: *"Why is my Vitamin D low?"*, *"Am I prediabetic?"*, *"What diet is recommended?"*, *"Summarize my report"*.
   - Strict medical safety guardrails (educates without prescribing; highlights emergencies).
 - **Doctor Connect (Live Telehealth):**
-  - Specialist profiles (Cardiologist, Endocrinologist, Nutritionist, General Physician) with live availability, ratings, and fees.
+  - Specialist directory (Cardiologist, Endocrinologist, Nutritionist, General Physician) with live availability, ratings, and fees.
   - **Live Doctor Chat:** Real-time text exchange with report attachment capability.
   - **Video Consultation Simulator:** Encrypted video call interface with doctor stream, user picture-in-picture, call duration timer, mic/camera controls, and doctor's live notes.
   - **Appointment Scheduler:** Full calendar booking with slot selection, symptom notes, and booking confirmation.
@@ -59,8 +89,8 @@ The application follows the healthcare SaaS 3-column desktop layout modeled afte
 
 ## 📂 Navigation & Views
 
-1. **Dashboard:** The main 3-column health command center.
-2. **My Health Records:** Archive of all uploaded reports, original document previewer, filterable biomarkers table, and PDF summary export.
+1. **Dashboard:** The main 3-column health intelligence command center.
+2. **My Health Records:** Archive of all uploaded reports, original document viewer, filterable biomarkers table, and PDF summary export.
 3. **Analytics:** Multi-assay longitudinal trends, cross-report comparison matrix (Jan 2026 vs Jun 2026 vs Oct 2026), and physiological distribution charts.
 4. **Doctor Consultation:** Telehealth portal with doctor directory, upcoming booked visits, and direct video calling.
 5. **Patient Profile:** Demographic details, vitals baseline, allergies, emergency contacts, and notification preferences.
@@ -72,43 +102,53 @@ The application follows the healthcare SaaS 3-column desktop layout modeled afte
 - **Frontend:** React 19, TypeScript, Tailwind CSS v4, Recharts, Lucide React, Framer Motion, Canvas Confetti, jsPDF
 - **Backend Architecture:** Node.js, Express.js REST API (`server/index.js`), MongoDB Mongoose Schemas (`server/models/schemas.js`)
 - **Python AI Services:** Document parameter regex & OCR parser (`server/python_ai/extractor.py`), Risk prediction engine (`server/python_ai/risk_engine.py`)
+- **Deployment:** Vercel (Production Edge Network)
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Local Development Setup
 
 ### Prerequisites
 - Node.js (v18+)
-- Python (v3.9+)
+- npm (v9+)
 
-### Frontend Setup
+### 1. Clone the Repository
 ```bash
-# Install dependencies
+git clone https://github.com/Suhas-Saur/MediMind_AI.git
+cd MediMind_AI
+```
+
+### 2. Install Dependencies
+```bash
 npm install
+```
 
-# Start Vite development server
-npm run dev
+### 3. Run Locally on Port 3033
+```bash
+npm run dev -- --port 3033 --host
+```
+Open **[http://localhost:3033/](http://localhost:3033/)** in your browser.
 
-# Or compile production build
+### 4. Build for Production
+```bash
 npm run build
 ```
-Frontend runs locally on `http://localhost:5173/`.
 
-### Backend Setup
-```bash
-cd server
-npm install
-node index.js
-```
-Backend REST API runs on `http://localhost:5000/`.
+---
 
-### Python Extraction Script
+## 🌐 Deploy to Vercel
+
+To deploy your own instance to Vercel:
 ```bash
-python server/python_ai/extractor.py
-python server/python_ai/risk_engine.py
+# Install Vercel CLI
+npm install -g vercel
+
+# Deploy to production
+vercel --prod
 ```
+Or connect your GitHub repository directly at [vercel.com](https://vercel.com).
 
 ---
 
 ## ⚖️ Medical Safety Disclaimer
-MediMind AI is an educational and clinical context platform. Diagnostic screenings and AI summaries do not replace professional diagnosis, treatment, or prescription from a licensed healthcare provider.
+MediMind AI is an educational and clinical screening tool. Diagnostic screenings and AI summaries do not replace professional diagnosis, treatment, or prescription from a licensed healthcare provider. Always consult a physician for individual medical guidance.
