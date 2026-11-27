@@ -82,12 +82,26 @@ export const Navbar: React.FC<NavbarProps> = ({
     exportHealthSummaryPDF(user, parameters, metrics, risks);
   };
 
+  const getInitials = (name?: string, email?: string): string => {
+    if (name && name.trim()) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    if (email && email.trim()) {
+      return email.trim().slice(0, 2).toUpperCase();
+    }
+    return 'PT';
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-2xs">
-      <div className="max-w-[1800px] w-full mx-auto px-3 sm:px-5 lg:px-6">
-        <div className="flex items-center justify-between h-15 gap-2 sm:gap-3">
+      <div className="max-w-[1780px] w-full mx-auto px-2.5 sm:px-4 lg:px-6">
+        <div className="flex items-center justify-between h-15 gap-1.5 sm:gap-2.5">
           {/* Brand Logo & Compact Tagline */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => {
                 if (userRole === 'doctor') {
@@ -96,19 +110,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setActiveTab('dashboard');
                 }
               }}
-              className="flex items-center gap-2.5 text-left group transition-transform focus:outline-none"
+              className="flex items-center gap-2 text-left group transition-transform focus:outline-none"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 group-hover:scale-105 transition-transform shrink-0">
-                <Activity className="w-4.5 h-4.5" />
+              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 group-hover:scale-105 transition-transform shrink-0">
+                <Activity className="w-4 h-4" />
               </div>
               <div className="shrink-0">
                 <div className="flex items-center gap-1">
-                  <span className="font-extrabold text-lg text-slate-900 tracking-tight">MediMind</span>
+                  <span className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">MediMind</span>
                   <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-blue-100 text-blue-700 tracking-wide">
                     AI
                   </span>
                 </div>
-                <p className="text-[10.5px] text-slate-400 hidden 2xl:block font-medium -mt-0.5">
+                <p className="text-[10px] text-slate-400 hidden 2xl:block font-medium -mt-0.5">
                   Understand • Predict • Connect
                 </p>
               </div>
@@ -119,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 text-xs font-bold shrink-0">
             <button
               onClick={() => onSwitchRole('patient')}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                 userRole === 'patient'
                   ? 'bg-white text-blue-700 shadow-2xs font-extrabold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -132,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => onSwitchRole('doctor')}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                 userRole === 'doctor'
                   ? 'bg-emerald-600 text-white shadow-2xs font-extrabold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -146,12 +160,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Center Navigation Links (Patient Mode vs Doctor Mode) - hidden on mobile/tablets (<1024px) */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70 shrink-0">
+          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70 shrink min-w-0">
             {userRole === 'patient' ? (
               <>
                 <button
                   onClick={() => setActiveTab('dashboard')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                     activeTab === 'dashboard'
                       ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -163,20 +177,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   onClick={() => setActiveTab('records')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                     activeTab === 'records'
                       ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span className="hidden xl:inline">My Health </span>
+                  <span className="hidden 2xl:inline">My Health </span>
                   <span>Records</span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab('analytics')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                     activeTab === 'analytics'
                       ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -188,44 +202,44 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   onClick={() => setActiveTab('doctors')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                     activeTab === 'doctors'
                       ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   <Stethoscope className="w-3.5 h-3.5" />
-                  <span className="hidden xl:inline">Doctor </span>
-                  <span>Consultation</span>
+                  <span className="hidden 2xl:inline">Doctor Consultation</span>
+                  <span className="2xl:hidden">Consult</span>
                 </button>
               </>
             ) : (
               <>
                 <button
                   onClick={() => setActiveTab('doctor-dashboard')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                     activeTab === 'doctor-dashboard'
                       ? 'bg-white text-emerald-800 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   <Stethoscope className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="hidden xl:inline">Clinical </span>
+                  <span className="hidden 2xl:inline">Clinical </span>
                   <span>Dashboard</span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab('doctor-dashboard')}
-                  className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 whitespace-nowrap"
                 >
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                  <span className="hidden xl:inline">Patient </span>
+                  <span className="hidden 2xl:inline">Patient </span>
                   <span>Triage Alerts</span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab('doctors')}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-lg transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                     activeTab === 'doctors'
                       ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -239,24 +253,24 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Action Icons & User / Doctor Profile (Streamlined & Uncrowded) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Download Summary PDF Button (Compact, visible on 2xl+) */}
             {userRole === 'patient' && (
               <button
                 onClick={handleExportPDF}
                 title="Download Health Summary PDF"
-                className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors shrink-0 whitespace-nowrap"
+                className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 h-8.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors shrink-0 whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5 text-blue-600" />
                 <span>Export PDF</span>
               </button>
             )}
 
-            {/* Help / Guide Icon */}
+            {/* Help / Guide Icon (Hidden on smaller screens to prioritize profile & login) */}
             <button
               onClick={() => setShowHelpModal(true)}
               title="How MediMind AI works"
-              className="p-2 h-9 w-9 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
+              className="hidden xl:flex p-1.5 h-8.5 w-8.5 items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
             >
               <HelpCircle className="w-4 h-4" />
             </button>
@@ -265,7 +279,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="relative shrink-0">
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="relative p-2 h-9 w-9 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
+                className="relative p-1.5 h-8.5 w-8.5 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
@@ -318,7 +332,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {userRole === 'patient' && !user.isSignedIn && onOpenGoogleSignIn && (
               <button
                 onClick={onOpenGoogleSignIn}
-                className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 h-9 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/90 text-blue-700 text-xs font-bold shadow-2xs transition-all shrink-0 active:scale-95 whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 h-8.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/90 text-blue-700 text-xs font-bold shadow-2xs transition-all shrink-0 active:scale-95 whitespace-nowrap"
                 title="Sign in with Google"
               >
                 <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
@@ -335,10 +349,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* User / Doctor Profile Pill (Guaranteed NOT Cut Off & Single-Line Protected) */}
             {userRole === 'doctor' ? (
               <div
-                className="flex items-center gap-2 px-2.5 py-1 min-h-[36px] rounded-xl border border-emerald-300 bg-emerald-50/80 text-emerald-950 shrink-0 max-w-[140px] sm:max-w-[180px] md:max-w-[200px]"
+                className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 min-h-[34px] rounded-xl border border-emerald-300 bg-emerald-50/80 text-emerald-950 shrink-0 max-w-[130px] sm:max-w-[160px] md:max-w-[185px]"
                 title={`Active Doctor: ${activeDoctorName} (${activeDoctorTitle})`}
               >
-                <div className="w-6.5 h-6.5 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-black text-[10px] shrink-0">
+                <div className="w-6 h-6 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-black text-[10px] shrink-0">
                   DR
                 </div>
                 <div className="min-w-0 flex-1 text-left overflow-hidden">
@@ -353,19 +367,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 onClick={() => setActiveTab('profile')}
-                className={`flex items-center gap-2 px-2.5 py-1 min-h-[36px] rounded-xl border transition-all shrink-0 max-w-[130px] sm:max-w-[160px] md:max-w-[180px] ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 min-h-[34px] rounded-xl border transition-all shrink-0 max-w-[120px] sm:max-w-[145px] md:max-w-[165px] ${
                   activeTab === 'profile'
                     ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200'
                     : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
                 title="View & Edit Patient Profile"
               >
-                <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-[10px] shrink-0 shadow-2xs">
-                  {user.name
-                    ? user.name.slice(0, 2).toUpperCase()
-                    : user.email
-                    ? user.email.slice(0, 2).toUpperCase()
-                    : 'PT'}
+                <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-[10px] shrink-0 shadow-2xs">
+                  {getInitials(user.name, user.email)}
                 </div>
                 <div className="min-w-0 flex-1 text-left overflow-hidden">
                   <p className="text-xs font-bold text-slate-900 truncate leading-tight whitespace-nowrap block">
