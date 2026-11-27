@@ -16,11 +16,16 @@
 ### 🔗 **Live Demo URL:** [https://medimind-ai-pi.vercel.app](https://medimind-ai-pi.vercel.app)
 
 > **Quick Interactive Walkthrough:**
-> 1. **Empty Baseline State (Default):** The application defaults to a clean white dashboard with empty 3-zone range bars (0% gauge fill) and `--` values, awaiting medical report upload with **zero layout shuffle**.
-> 2. **1-Click Clinical Panel:** Click **`[ Load Demo Report (Oct 2026 Panel) ]`** in the top banner or choose any preset panel on the left to extract 16 biomarkers, generate real-time AI risk predictions, and display calibrated 3-zone range bars.
-> 3. **Reset to Empty:** Click **`[ Clear Dashboard (Empty State) ]`** at any time to instantly revert back to the clean baseline state.
-> 4. **Biomarker Category Filters:** Filter by *All Biomarkers (16)*, *Vitamins & Minerals*, *Blood Sugar & HbA1c*, *Blood Pressure & Cardiac*, *Lipid Profile*, or *Renal, Liver & Thyroid*.
-> 5. **Interactive Telehealth:** Test live chat, video consultation simulation, and appointment scheduling with credentialed physicians.
+> 1. **Introductory Home Page (`/home`):** Start on the clinical intro page featuring dual gateway cards: **Patient Health Portal** and **Doctor Clinical Portal**, lab accreditation badges, and architecture walkthrough.
+> 2. **Independent Google Sign-In:** 
+>    - **Patient:** Click `[ Sign in with Google ]` to authenticate as **Suhas S.** (`suhas.99015@gmail.com`) with HIPAA-encrypted limited scopes.
+>    - **Doctor:** Switch to `[ Doctor Portal ]` and sign in with physician credentials (**Dr. Ayesha Khan, MD**, `dr.ayesha.khan@medimind.clinic`).
+> 3. **Simultaneous Cross-Portal Alerting:**
+>    - In Doctor Portal, issue an e-prescription or clinical advice -> Patient's notification bell immediately displays a pulsing red badge (`1 new`) and Rx slip.
+>    - In Patient Portal, upload an accredited lab panel or load the demo report -> Doctor's notification bell rings with `🚨 Urgent Patient Triage Alert` for severe Vitamin D deficiency (7.9 ng/mL).
+> 4. **Empty Baseline State (Default):** Clean dashboard with empty 3-zone range bars (0% gauge fill) and `--` values, awaiting medical report upload with **zero layout shuffle**.
+> 5. **Accredited Lab Legal Verification:** Automatic OCR detection for **Thyrocare**, **Pharma Care**, **NABL**, and **CAP** accredited laboratories with verified legal badges.
+> 6. **Digital e-Prescriptions (Rx):** Official printable prescription slips complete with Telehealth letterhead, prescriber license info, dosage instructions, and doctor digital signature stamp.
 
 ---
 
@@ -89,11 +94,13 @@ The application is structured into the healthcare SaaS 3-column desktop layout m
 
 ## 📂 Navigation & Views
 
-1. **Dashboard:** The main 3-column health intelligence command center.
-2. **My Health Records:** Archive of all uploaded reports, original document viewer, filterable biomarkers table, and PDF summary export.
-3. **Analytics:** Multi-assay longitudinal trends, cross-report comparison matrix (Jan 2026 vs Jun 2026 vs Oct 2026), and physiological distribution charts.
-4. **Doctor Consultation:** Telehealth portal with doctor directory, upcoming booked visits, and direct video calling.
-5. **Patient Profile:** Demographic details, vitals baseline, allergies, emergency contacts, and notification preferences.
+1. **Home (`/home`):** Clinical introduction page with dual gateway cards for Patient and Doctor access.
+2. **Dashboard:** The main 3-column patient health intelligence command center.
+3. **Doctor Portal (Clinical Dashboard):** Physician portal with real-time patient biometric triage queue, protocol templates, medical advice sender, and digital e-Rx builder.
+4. **My Health Records:** Archive of uploaded reports, official legal laboratory verification badges, doctor e-prescriptions, and PDF summary export.
+5. **Analytics:** Multi-assay longitudinal trends, cross-report comparison matrix, and physiological distribution charts.
+6. **Doctor Consultation:** Telehealth portal with specialist directory, appointment scheduler, live chat, and encrypted video calling.
+7. **Patient Profile:** Verified Google identity, baseline vitals, allergies, and contact preferences.
 
 ---
 
