@@ -1,22 +1,41 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, Mail, User, KeyRound, Check, Lock, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  X,
+  ShieldCheck,
+  Mail,
+  User,
+  KeyRound,
+  Check,
+  Lock,
+  ChevronDown,
+  ChevronUp,
+  Stethoscope,
+  Award,
+} from 'lucide-react';
 import { UserProfile } from '../types/health';
 
 interface GoogleSignInModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSignInSuccess: (userProfile: UserProfile) => void;
+  onSignInSuccess: (userProfile: UserProfile, role: 'patient' | 'doctor') => void;
+  role?: 'patient' | 'doctor';
 }
 
 export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
   isOpen,
   onClose,
   onSignInSuccess,
+  role = 'patient',
 }) => {
-  // Pre-configured primary account from user's Google session
-  const [selectedAccount, setSelectedAccount] = useState<'suhas' | 'custom'>('suhas');
+  // Pre-configured accounts for Patient and Doctor
+  const [selectedPatientAccount, setSelectedPatientAccount] = useState<'suhas' | 'custom'>('suhas');
+  const [selectedDoctorAccount, setSelectedDoctorAccount] = useState<'ayesha' | 'rajesh' | 'sarah' | 'custom'>('ayesha');
+
+  // Custom inputs
   const [customName, setCustomName] = useState('');
   const [customEmail, setCustomEmail] = useState('');
+  const [customLicense, setCustomLicense] = useState('');
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showDevConfig, setShowDevConfig] = useState(false);
@@ -28,32 +47,65 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
-    let finalName = 'Suhas S.';
-    let finalEmail = 'suhas.99015@gmail.com';
+    let finalName = '';
+    let finalEmail = '';
+    let licenseNo = '';
+    let specialization = '';
 
-    if (selectedAccount === 'custom') {
-      if (!customEmail.trim() || !customEmail.includes('@')) {
-        setErrorMsg('Please enter a valid Google email address.');
-        return;
+    if (role === 'doctor') {
+      if (selectedDoctorAccount === 'ayesha') {
+        finalName = 'Dr. Ayesha Khan';
+        finalEmail = 'dr.ayesha.khan@medimind.clinic';
+        licenseNo = 'MCI-2012-78942';
+        specialization = 'Cardiologist & Preventative Medicine';
+      } else if (selectedDoctorAccount === 'rajesh') {
+        finalName = 'Dr. Rajesh Mehta';
+        finalEmail = 'dr.rajesh.mehta@medimind.clinic';
+        licenseNo = 'MCI-2008-45123';
+        specialization = 'Endocrinologist & Diabetologist';
+      } else if (selectedDoctorAccount === 'sarah') {
+        finalName = 'Dr. Sarah Jenkins';
+        finalEmail = 'dr.sarah.jenkins@medimind.clinic';
+        licenseNo = 'GMC-7412589';
+        specialization = 'Internal Medicine & Clinical Nutrition';
+      } else {
+        if (!customEmail.trim() || !customEmail.includes('@')) {
+          setErrorMsg('Please enter a valid Google physician email address.');
+          return;
+        }
+        finalEmail = customEmail.trim().toLowerCase();
+        finalName = customName.trim() || `Dr. ${finalEmail.split('@')[0]}`;
+        licenseNo = customLicense.trim() || 'MED-REG-GLOBAL';
+        specialization = 'Consultant Physician';
       }
-      finalEmail = customEmail.trim().toLowerCase();
-      finalName =
-        customName.trim() ||
-        finalEmail
-          .split('@')[0]
-          .replace(/[._-]/g, ' ')
-          .replace(/\b\w/g, (c) => c.toUpperCase());
+    } else {
+      if (selectedPatientAccount === 'suhas') {
+        finalName = 'Suhas S.';
+        finalEmail = 'suhas.99015@gmail.com';
+      } else {
+        if (!customEmail.trim() || !customEmail.includes('@')) {
+          setErrorMsg('Please enter a valid Google email address.');
+          return;
+        }
+        finalEmail = customEmail.trim().toLowerCase();
+        finalName =
+          customName.trim() ||
+          finalEmail
+            .split('@')[0]
+            .replace(/[._-]/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
     }
 
     setIsSubmitting(true);
 
     setTimeout(() => {
       const googleUser: UserProfile = {
-        id: `usr_google_${Date.now()}`,
+        id: role === 'doctor' ? `doc_${Date.now()}` : `usr_google_${Date.now()}`,
         name: finalName,
         email: finalEmail,
-        age: 0,
-        gender: 'Not specified',
+        age: role === 'doctor' ? 41 : 0,
+        gender: role === 'doctor' ? 'Female' : 'Not specified',
         bloodGroup: '--',
         height: '--',
         weight: '--',
@@ -69,12 +121,16 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
       };
 
       try {
-        localStorage.setItem('medimind_google_user', JSON.stringify(googleUser));
-        localStorage.setItem('medimind_user_profile', JSON.stringify(googleUser));
+        if (role === 'doctor') {
+          localStorage.setItem('medimind_doctor_user', JSON.stringify(googleUser));
+        } else {
+          localStorage.setItem('medimind_google_user', JSON.stringify(googleUser));
+          localStorage.setItem('medimind_user_profile', JSON.stringify(googleUser));
+        }
       } catch {}
 
       setIsSubmitting(false);
-      onSignInSuccess(googleUser);
+      onSignInSuccess(googleUser, role);
       onClose();
     }, 450);
   };
@@ -113,105 +169,240 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
             </svg>
           </div>
           <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
-            Sign in with Google
+            {role === 'doctor' ? 'Doctor Clinical Sign in with Google' : 'Patient Sign in with Google'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Choose an account & grant limited access to MediMind AI
+            {role === 'doctor'
+              ? 'Authenticate physician credentials to access Clinical Triage & e-Rx'
+              : 'Choose an account & grant limited access to MediMind AI'}
           </p>
         </div>
 
         {/* Account Selection */}
         <div className="py-3.5 space-y-2">
           <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-            Select Google Account
+            {role === 'doctor' ? 'Select Verified Physician Profile' : 'Select Google Account'}
           </label>
 
-          {/* Primary Account: suhas.99015@gmail.com */}
-          <div
-            onClick={() => setSelectedAccount('suhas')}
-            className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
-              selectedAccount === 'suhas'
-                ? 'border-blue-500 bg-blue-50/70 shadow-xs ring-1 ring-blue-400/50'
-                : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
-                SS
+          {role === 'doctor' ? (
+            /* DOCTOR ACCOUNTS */
+            <div className="space-y-2">
+              {/* Doctor 1: Dr. Ayesha Khan */}
+              <div
+                onClick={() => setSelectedDoctorAccount('ayesha')}
+                className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
+                  selectedDoctorAccount === 'ayesha'
+                    ? 'border-emerald-500 bg-emerald-50/70 shadow-xs ring-1 ring-emerald-400/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    AK
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <p className="font-extrabold text-slate-900 text-xs">Dr. Ayesha Khan, MD</p>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
+                        Chief Physician
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">dr.ayesha.khan@medimind.clinic</p>
+                  </div>
+                </div>
+
+                {selectedDoctorAccount === 'ayesha' && (
+                  <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  </div>
+                )}
               </div>
-              <div>
-                <p className="font-extrabold text-slate-900 text-xs">Suhas S.</p>
-                <p className="text-[11px] text-slate-500 font-medium">suhas.99015@gmail.com</p>
+
+              {/* Doctor 2: Dr. Rajesh Mehta */}
+              <div
+                onClick={() => setSelectedDoctorAccount('rajesh')}
+                className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
+                  selectedDoctorAccount === 'rajesh'
+                    ? 'border-emerald-500 bg-emerald-50/70 shadow-xs ring-1 ring-emerald-400/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-blue-700 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    RM
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-slate-900 text-xs">Dr. Rajesh Mehta, MD</p>
+                    <p className="text-[11px] text-slate-500">dr.rajesh.mehta@medimind.clinic</p>
+                  </div>
+                </div>
+
+                {selectedDoctorAccount === 'rajesh' && (
+                  <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  </div>
+                )}
+              </div>
+
+              {/* Doctor 3: Custom Google Clinician Account */}
+              <div
+                onClick={() => setSelectedDoctorAccount('custom')}
+                className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all ${
+                  selectedDoctorAccount === 'custom'
+                    ? 'border-emerald-500 bg-emerald-50/70 shadow-xs ring-1 ring-emerald-400/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center border border-slate-200">
+                      <Stethoscope className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-800 text-xs">Custom Physician Account</p>
+                      <p className="text-[11px] text-slate-500">Sign in with another Google doctor profile</p>
+                    </div>
+                  </div>
+                  {selectedDoctorAccount === 'custom' && (
+                    <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+
+                {selectedDoctorAccount === 'custom' && (
+                  <div className="mt-3 pt-3 border-t border-slate-200 space-y-2 animate-in fade-in">
+                    <div>
+                      <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
+                        Doctor Full Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Dr. Jennifer Davis"
+                        value={customName}
+                        onChange={(e) => setCustomName(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
+                        Physician Google Email *
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="doctor@clinic.com"
+                        value={customEmail}
+                        onChange={(e) => setCustomEmail(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
+                        Medical License / Registration No.
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. MCI-2015-88421"
+                        value={customLicense}
+                        onChange={(e) => setCustomLicense(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-full">
-                Primary Account
-              </span>
-              {selectedAccount === 'suhas' && (
-                <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
-                  <Check className="w-3 h-3 stroke-[3]" />
+          ) : (
+            /* PATIENT ACCOUNTS */
+            <div className="space-y-2">
+              {/* Primary Account: suhas.99015@gmail.com */}
+              <div
+                onClick={() => setSelectedPatientAccount('suhas')}
+                className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
+                  selectedPatientAccount === 'suhas'
+                    ? 'border-blue-500 bg-blue-50/70 shadow-xs ring-1 ring-blue-400/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    SS
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-slate-900 text-xs">Suhas S.</p>
+                    <p className="text-[11px] text-slate-500 font-medium">suhas.99015@gmail.com</p>
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Option: Another Google Account */}
-          <div
-            onClick={() => setSelectedAccount('custom')}
-            className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all ${
-              selectedAccount === 'custom'
-                ? 'border-blue-500 bg-blue-50/70 shadow-xs ring-1 ring-blue-400/50'
-                : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center border border-slate-200">
-                  <User className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="font-bold text-slate-800 text-xs">Use another Google Account</p>
-                  <p className="text-[11px] text-slate-500">Log in with a different email</p>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-bold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-full">
+                    Primary Account
+                  </span>
+                  {selectedPatientAccount === 'suhas' && (
+                    <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </div>
+                  )}
                 </div>
               </div>
-              {selectedAccount === 'custom' && (
-                <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
-                  <Check className="w-3 h-3 stroke-[3]" />
-                </div>
-              )}
-            </div>
 
-            {selectedAccount === 'custom' && (
-              <div className="mt-3 pt-3 border-t border-slate-200 space-y-2 animate-in fade-in">
-                <div>
-                  <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
-                    Google Full Name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Suhas Saur"
-                    value={customName}
-                    onChange={(e) => setCustomName(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
-                  />
+              {/* Option: Another Google Account */}
+              <div
+                onClick={() => setSelectedPatientAccount('custom')}
+                className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all ${
+                  selectedPatientAccount === 'custom'
+                    ? 'border-blue-500 bg-blue-50/70 shadow-xs ring-1 ring-blue-400/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center border border-slate-200">
+                      <User className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-800 text-xs">Use another Google Account</p>
+                      <p className="text-[11px] text-slate-500">Log in with a different patient email</p>
+                    </div>
+                  </div>
+                  {selectedPatientAccount === 'custom' && (
+                    <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
-                    Google Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="yourname@gmail.com"
-                    value={customEmail}
-                    onChange={(e) => setCustomEmail(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
-                  />
-                </div>
+
+                {selectedPatientAccount === 'custom' && (
+                  <div className="mt-3 pt-3 border-t border-slate-200 space-y-2 animate-in fade-in">
+                    <div>
+                      <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
+                        Google Full Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Suhas Saur"
+                        value={customName}
+                        onChange={(e) => setCustomName(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-600 text-[10.5px] font-bold mb-1">
+                        Google Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="yourname@gmail.com"
+                        value={customEmail}
+                        onChange={(e) => setCustomEmail(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Limited Access & Permissions Breakdown */}
@@ -219,27 +410,48 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="font-extrabold text-[11.5px] text-slate-900">
-              Limited Permissions Requested:
+              {role === 'doctor' ? 'Clinician Permissions Granted:' : 'Limited Permissions Requested:'}
             </span>
           </div>
 
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            To continue, Google will grant limited login permissions to <strong>MediMind AI</strong>:
+            {role === 'doctor'
+              ? 'To access the Clinical Portal, Google confirms medical provider credentials:'
+              : 'To continue, Google will grant limited login permissions to MediMind AI:'}
           </p>
 
           <ul className="space-y-1.5 text-[11px] text-slate-700">
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-              <span><strong>Identity & Profile:</strong> View your name and profile picture</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-              <span><strong>Account Email:</strong> View your primary Google email address</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-              <span><strong>HIPAA Encrypted Storage:</strong> Associate your blood reports to this account</span>
-            </li>
+            {role === 'doctor' ? (
+              <>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span><strong>Physician Identity:</strong> Authenticate provider name & NPI credentials</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span><strong>Patient Triage Queue:</strong> Access real-time patient biomarker alerts</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span><strong>e-Rx Digital Signature:</strong> Sign medicine scripts & transmit clinical advice</span>
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span><strong>Identity & Profile:</strong> View your name and profile picture</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span><strong>Account Email:</strong> View your primary Google email address</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                  <span><strong>HIPAA Encrypted Storage:</strong> Associate your blood reports to this account</span>
+                </li>
+              </>
+            )}
           </ul>
 
           <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-200/70">
@@ -256,7 +468,11 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50"
+            className={`w-full py-3 px-4 rounded-xl text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50 ${
+              role === 'doctor'
+                ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20'
+                : 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20'
+            }`}
           >
             {isSubmitting ? (
               <span>Authorizing & Signing In...</span>
@@ -264,8 +480,11 @@ export const GoogleSignInModal: React.FC<GoogleSignInModalProps> = ({
               <>
                 <ShieldCheck className="w-4 h-4" />
                 <span>
-                  Grant Login Permission & Continue
-                  {selectedAccount === 'suhas' ? ' as Suhas' : ''}
+                  {role === 'doctor'
+                    ? 'Grant Clinical Login & Enter Provider Portal'
+                    : selectedPatientAccount === 'suhas'
+                    ? 'Grant Login Permission & Continue as Suhas'
+                    : 'Grant Login Permission & Continue'}
                 </span>
               </>
             )}

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { LandingPageView } from './pages/LandingPageView';
 import { DashboardView } from './pages/DashboardView';
 import { HealthRecordsView } from './pages/HealthRecordsView';
 import { AnalyticsView } from './pages/AnalyticsView';
@@ -18,7 +19,6 @@ import { GoogleSignInModal } from './components/GoogleSignInModal';
 
 import {
   defaultUserProfile,
-  demoUserProfile,
   initialHealthParameters,
   demoReportsList,
 } from './data/demoHealthData';
@@ -30,9 +30,9 @@ import {
 } from './services/healthAnalysis';
 import { ExtractedReportResult } from './services/reportExtraction';
 import { HealthParameter, HealthReport, UserProfile } from './types/health';
-import { Doctor, Appointment, Prescription, DoctorAdvice } from './types/doctor';
+import { Doctor, Appointment, Prescription, DoctorAdvice, PortalNotification } from './types/doctor';
 
-// Initial e-Prescriptions for Clinical Workflow Demo
+// Initial Clinical Prescriptions
 const initialPrescriptions: Prescription[] = [
   {
     id: 'rx_demo_1',
@@ -95,15 +95,15 @@ const initialDoctorAdvices: DoctorAdvice[] = [
 ];
 
 export function App() {
-  // Navigation State & Role Switching (Patient vs Doctor)
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile' | 'doctor-dashboard'>('dashboard');
+  // Navigation State & Role Switching (Patient vs Doctor) - Starts at Introductory Home Page
+  const [activeTab, setActiveTab] = useState<'home' | 'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile' | 'doctor-dashboard'>('home');
   const [userRole, setUserRole] = useState<'patient' | 'doctor'>('patient');
   const [activeDoctorId, setActiveDoctorId] = useState<string>('doc_khan');
 
-  // Application Data State - Defaults to clean empty state before user upload
-  const [user, setUser] = useState<UserProfile>(() => {
+  // INDEPENDENT AUTHENTICATION STATE: Patient vs Doctor
+  const [patientUser, setPatientUser] = useState<UserProfile>(() => {
     try {
-      const saved = localStorage.getItem('medimind_user_profile');
+      const saved = localStorage.getItem('medimind_google_user') || localStorage.getItem('medimind_user_profile');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.name && (parsed.name.includes('Johnathan') || parsed.name.includes('Miller') || parsed.id === 'usr_001')) {
@@ -117,6 +117,36 @@ export function App() {
     return defaultUserProfile;
   });
 
+  const [doctorUser, setDoctorUser] = useState<UserProfile>(() => {
+    try {
+      const saved = localStorage.getItem('medimind_doctor_user');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return {
+      id: 'doc_ayesha_khan',
+      name: 'Dr. Ayesha Khan',
+      email: 'dr.ayesha.khan@medimind.clinic',
+      age: 41,
+      gender: 'Female',
+      bloodGroup: 'B+',
+      height: '5\' 6"',
+      weight: '62 kg',
+      bmi: 21.8,
+      phone: '+1 (555) 349-1100',
+      emergencyContact: '',
+      knownConditions: [],
+      allergies: [],
+      authProvider: 'google',
+      isSignedIn: false, // Individual doctor sign-in required!
+      avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
+    };
+  });
+
+  // REAL-TIME CROSS-PORTAL NOTIFICATIONS (Starts empty; populates ONLY after alerts/scripts are sent!)
+  const [patientNotifications, setPatientNotifications] = useState<PortalNotification[]>([]);
+  const [doctorNotifications, setDoctorNotifications] = useState<PortalNotification[]>([]);
+
+  // Health data states
   const [reports, setReports] = useState<HealthReport[]>([]);
   const [activeReportId, setActiveReportId] = useState<string | null>(null);
   const [parameters, setParameters] = useState<HealthParameter[]>([]);
@@ -145,6 +175,7 @@ export function App() {
   const [selectedParamForDetail, setSelectedParamForDetail] = useState<HealthParameter | null>(null);
 
   const [googleModalOpen, setGoogleModalOpen] = useState(false);
+  const [googleModalRole, setGoogleModalRole] = useState<'patient' | 'doctor'>('patient');
 
   // Active doctor
   const activeDoctor = useMemo(
@@ -152,30 +183,102 @@ export function App() {
     [doctors, activeDoctorId]
   );
 
-  // Role Switcher Handler
+  // Unread notification counts
+  const unreadPatientAlertsCount = useMemo(
+    () => patientNotifications.filter((n) => n.unread).length,
+    [patientNotifications]
+  );
+
+  const unreadDoctorAlertsCount = useMemo(
+    () => doctorNotifications.filter((n) => n.unread).length,
+    [doctorNotifications]
+  );
+
+  // Portal Switcher Handler with Individual Sign-In Requirement
   const handleSwitchRole = (newRole: 'patient' | 'doctor') => {
-    setUserRole(newRole);
     if (newRole === 'doctor') {
+      if (!doctorUser.isSignedIn) {
+        // Require Google Sign-In as Doctor first!
+        setGoogleModalRole('doctor');
+        setGoogleModalOpen(true);
+        return;
+      }
+      setUserRole('doctor');
       setActiveTab('doctor-dashboard');
     } else {
-      setActiveTab('dashboard');
+      setUserRole('patient');
+      if (activeTab === 'doctor-dashboard') {
+        setActiveTab('dashboard');
+      }
     }
   };
 
-  // Google Sign-In handlers
-  const handleSignInSuccess = (googleUser: UserProfile) => {
-    setUser(googleUser);
-    try {
-      localStorage.setItem('medimind_user_profile', JSON.stringify(googleUser));
-    } catch {}
+  // Google Sign-In handlers for individual Patient vs Doctor
+  const handleSignInSuccess = (userProfile: UserProfile, role: 'patient' | 'doctor') => {
+    if (role === 'doctor') {
+      setDoctorUser(userProfile);
+      setUserRole('doctor');
+      setActiveTab('doctor-dashboard');
+      try {
+        localStorage.setItem('medimind_doctor_user', JSON.stringify(userProfile));
+      } catch {}
+    } else {
+      setPatientUser(userProfile);
+      setUserRole('patient');
+      if (activeTab === 'home') {
+        setActiveTab('dashboard');
+      }
+      try {
+        localStorage.setItem('medimind_user_profile', JSON.stringify(userProfile));
+        localStorage.setItem('medimind_google_user', JSON.stringify(userProfile));
+      } catch {}
+    }
   };
 
-  const handleSignOut = () => {
-    setUser(defaultUserProfile);
+  const handlePatientSignOut = () => {
+    setPatientUser(defaultUserProfile);
     try {
       localStorage.removeItem('medimind_google_user');
       localStorage.removeItem('medimind_user_profile');
     } catch {}
+  };
+
+  const handleDoctorSignOut = () => {
+    setDoctorUser((prev) => ({ ...prev, isSignedIn: false }));
+    try {
+      localStorage.removeItem('medimind_doctor_user');
+    } catch {}
+    setUserRole('patient');
+    setActiveTab('home');
+  };
+
+  // Notification action handlers
+  const handleNotificationClick = (notif: PortalNotification) => {
+    if (notif.recipientRole === 'patient') {
+      setPatientNotifications((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, unread: false } : n))
+      );
+      if (notif.actionTab) {
+        setUserRole('patient');
+        setActiveTab(notif.actionTab);
+      }
+    } else {
+      setDoctorNotifications((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, unread: false } : n))
+      );
+      if (notif.actionTab) {
+        setUserRole('doctor');
+        setActiveTab(notif.actionTab);
+      }
+    }
+  };
+
+  const handleMarkAllNotificationsRead = () => {
+    if (userRole === 'patient') {
+      setPatientNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    } else {
+      setDoctorNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    }
   };
 
   // Dynamically calculate clinical metrics & risks
@@ -188,6 +291,25 @@ export function App() {
     setReports(demoReportsList);
     setActiveReportId('rep_001');
     setParameters(initialHealthParameters);
+
+    // SIMULTANEOUS CROSS-PORTAL ALERT DISPATCHED TO DOCTOR QUEUE:
+    const newDocAlert: PortalNotification = {
+      id: `notif_doc_demo_${Date.now()}`,
+      recipientRole: 'doctor',
+      title: `🚨 Urgent Patient Triage Alert: ${patientUser.name || 'Suhas S.'}`,
+      desc: `Critical biomarkers flagged: Vitamin D (7.9 ng/mL - Severe Deficiency), BP (134/86 mmHg - Stage 1). Report: Thyrocare Comprehensive Panel.`,
+      time: 'Just now',
+      type: 'alert',
+      unread: true,
+      actionTab: 'doctor-dashboard',
+      patientId: patientUser.id,
+      senderName: patientUser.name || 'Suhas S.',
+      meta: {
+        reportName: 'Thyrocare Comprehensive Panel',
+        biomarkerName: 'Vitamin D (25-OH)',
+      },
+    };
+    setDoctorNotifications((prev) => [newDocAlert, ...prev]);
   };
 
   const handleClearDashboard = () => {
@@ -220,6 +342,30 @@ export function App() {
     setReports((prev) => [report, ...prev]);
     setActiveReportId(report.id);
     setParameters(newParams);
+
+    // SIMULTANEOUS CROSS-PORTAL ALERT TO DOCTOR:
+    const criticalBiomarkers = newParams.filter(
+      (p) => p.status === 'severe_deficiency' || p.status === 'critical_high' || p.riskLevel === 'high'
+    );
+
+    const docAlert: PortalNotification = {
+      id: `notif_doc_rep_${Date.now()}`,
+      recipientRole: 'doctor',
+      title: `🚨 Urgent Patient Triage Alert: ${patientUser.name || 'Patient'}`,
+      desc: criticalBiomarkers.length > 0
+        ? `${patientUser.name || 'Patient'} uploaded ${report.fileName} (${report.labName || 'Verified Lab'}). Critical biomarkers: ${criticalBiomarkers.map((c) => `${c.name}: ${c.value} ${c.unit}`).join(', ')}.`
+        : `${patientUser.name || 'Patient'} uploaded ${report.fileName} (${report.labName || 'Verified Lab'}) with ${newParams.length} extracted parameters ready for clinical evaluation.`,
+      time: 'Just now',
+      type: 'alert',
+      unread: true,
+      actionTab: 'doctor-dashboard',
+      patientId: patientUser.id,
+      senderName: patientUser.name || 'Patient',
+      meta: {
+        reportName: report.fileName,
+      },
+    };
+    setDoctorNotifications((prev) => [docAlert, ...prev]);
   };
 
   const handleDeleteReport = (reportId: string) => {
@@ -283,13 +429,51 @@ export function App() {
     handleOpenDoctorChat(chosenDoc);
   };
 
-  // Prescription & Advice handlers
+  // ========================================================
+  // SIMULTANEOUS CROSS-PORTAL PRESCRIPTION & ADVICE TRANSMISSION
+  // ========================================================
   const handleIssuePrescription = (newPrescription: Prescription) => {
     setPrescriptions((prev) => [newPrescription, ...prev]);
+
+    // SIMULTANEOUS NOTIFICATION TO PATIENT:
+    const patientAlert: PortalNotification = {
+      id: `notif_pt_rx_${Date.now()}`,
+      recipientRole: 'patient',
+      title: `💊 Official e-Prescription (Rx) Issued: ${newPrescription.rxNumber}`,
+      desc: `${newPrescription.doctorName} prescribed ${newPrescription.items.map((i) => i.medicineName).join(', ')} for ${newPrescription.diagnosis}. Click to view Rx slip.`,
+      time: 'Just now',
+      type: 'rx',
+      unread: true,
+      actionTab: 'records',
+      doctorId: newPrescription.doctorId,
+      senderName: newPrescription.doctorName,
+      meta: {
+        rxNumber: newPrescription.rxNumber,
+      },
+    };
+    setPatientNotifications((prev) => [patientAlert, ...prev]);
   };
 
   const handleSendAdvice = (newAdvice: DoctorAdvice) => {
     setDoctorAdvices((prev) => [newAdvice, ...prev]);
+
+    // SIMULTANEOUS NOTIFICATION TO PATIENT:
+    const patientAlert: PortalNotification = {
+      id: `notif_pt_adv_${Date.now()}`,
+      recipientRole: 'patient',
+      title: `🩺 Medical Advice: ${newAdvice.title}`,
+      desc: `${newAdvice.doctorName} (${newAdvice.doctorSpecialization}) sent clinical guidance: "${newAdvice.adviceText.slice(0, 95)}..."`,
+      time: 'Just now',
+      type: 'advice',
+      unread: true,
+      actionTab: 'records',
+      doctorId: newAdvice.doctorId,
+      senderName: newAdvice.doctorName,
+      meta: {
+        adviceTitle: newAdvice.title,
+      },
+    };
+    setPatientNotifications((prev) => [patientAlert, ...prev]);
   };
 
   return (
@@ -300,26 +484,69 @@ export function App() {
         setActiveTab={setActiveTab}
         userRole={userRole}
         onSwitchRole={handleSwitchRole}
-        activeDoctorName={activeDoctor.name}
+        activeDoctorName={doctorUser.isSignedIn ? doctorUser.name : activeDoctor.name}
         activeDoctorTitle={activeDoctor.title}
-        user={user}
+        user={patientUser}
+        doctorUser={doctorUser}
         metrics={metrics}
         parameters={parameters}
         risks={risks}
+        notifications={userRole === 'patient' ? patientNotifications : doctorNotifications}
+        unreadNotificationsCount={userRole === 'patient' ? unreadPatientAlertsCount : unreadDoctorAlertsCount}
+        onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+        onNotificationClick={handleNotificationClick}
         onOpenBooking={() => handleOpenBooking()}
-        onOpenGoogleSignIn={() => setGoogleModalOpen(true)}
-        onSignOut={handleSignOut}
+        onOpenGoogleSignIn={() => {
+          setGoogleModalRole('patient');
+          setGoogleModalOpen(true);
+        }}
+        onOpenDoctorGoogleSignIn={() => {
+          setGoogleModalRole('doctor');
+          setGoogleModalOpen(true);
+        }}
+        onSignOut={userRole === 'patient' ? handlePatientSignOut : handleDoctorSignOut}
       />
 
       {/* Main View Display */}
       <main className="flex-1">
-        {/* DOCTOR PORTAL DASHBOARD */}
-        {userRole === 'doctor' || activeTab === 'doctor-dashboard' ? (
+        {/* 1. INTRODUCTORY HOME PAGE */}
+        {activeTab === 'home' && (
+          <LandingPageView
+            onEnterPatientPortal={() => {
+              setUserRole('patient');
+              setActiveTab('dashboard');
+            }}
+            onEnterDoctorPortal={() => {
+              if (!doctorUser.isSignedIn) {
+                setGoogleModalRole('doctor');
+                setGoogleModalOpen(true);
+              } else {
+                setUserRole('doctor');
+                setActiveTab('doctor-dashboard');
+              }
+            }}
+            onOpenPatientGoogleSignIn={() => {
+              setGoogleModalRole('patient');
+              setGoogleModalOpen(true);
+            }}
+            onOpenDoctorGoogleSignIn={() => {
+              setGoogleModalRole('doctor');
+              setGoogleModalOpen(true);
+            }}
+            patientUser={patientUser}
+            doctorUser={doctorUser}
+            unreadPatientAlertsCount={unreadPatientAlertsCount}
+            unreadDoctorAlertsCount={unreadDoctorAlertsCount}
+          />
+        )}
+
+        {/* 2. DOCTOR PORTAL DASHBOARD */}
+        {activeTab !== 'home' && (userRole === 'doctor' || activeTab === 'doctor-dashboard') && (
           <DoctorDashboardView
             doctors={doctors}
             activeDoctorId={activeDoctorId}
             onSelectDoctor={setActiveDoctorId}
-            currentUser={user}
+            currentUser={patientUser}
             parameters={parameters}
             reports={reports}
             metrics={metrics}
@@ -329,8 +556,10 @@ export function App() {
             onSendAdvice={handleSendAdvice}
             onSwitchToPatientView={() => handleSwitchRole('patient')}
           />
-        ) : (
-          /* PATIENT PORTAL VIEWS */
+        )}
+
+        {/* 3. PATIENT PORTAL VIEWS */}
+        {activeTab !== 'home' && userRole === 'patient' && activeTab !== 'doctor-dashboard' && (
           <>
             {activeTab === 'dashboard' && (
               <DashboardView
@@ -341,7 +570,7 @@ export function App() {
                 risks={risks}
                 recommendations={recommendations}
                 doctors={doctors}
-                userName={user.name}
+                userName={patientUser.name}
                 onSelectReport={handleSelectReport}
                 onReportExtracted={handleReportExtracted}
                 onPreviewReport={handlePreviewReport}
@@ -360,7 +589,7 @@ export function App() {
               <HealthRecordsView
                 reports={reports}
                 parameters={parameters}
-                user={user}
+                user={patientUser}
                 metrics={metrics}
                 risks={risks}
                 prescriptions={prescriptions}
@@ -392,12 +621,15 @@ export function App() {
 
             {activeTab === 'profile' && (
               <UserProfileView
-                user={user}
+                user={patientUser}
                 reports={reports}
                 appointments={appointments}
-                onUpdateUser={setUser}
-                onOpenGoogleSignIn={() => setGoogleModalOpen(true)}
-                onSignOut={handleSignOut}
+                onUpdateUser={setPatientUser}
+                onOpenGoogleSignIn={() => {
+                  setGoogleModalRole('patient');
+                  setGoogleModalOpen(true);
+                }}
+                onSignOut={handlePatientSignOut}
               />
             )}
           </>
@@ -406,14 +638,17 @@ export function App() {
 
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav
-        activeTab={activeTab === 'doctor-dashboard' ? 'doctors' : activeTab}
+        activeTab={activeTab}
         setActiveTab={(t) => {
-          if (userRole === 'doctor') {
+          if (t === 'home') {
+            setActiveTab('home');
+          } else if (userRole === 'doctor') {
             setActiveTab('doctor-dashboard');
           } else {
             setActiveTab(t);
           }
         }}
+        userRole={userRole}
       />
 
       {/* ======================================================== */}
@@ -431,7 +666,7 @@ export function App() {
       {/* 2. Original Report PDF Viewer Modal */}
       <ReportViewerModal
         report={selectedReportForPreview}
-        user={user}
+        user={patientUser}
         metrics={metrics}
         risks={risks}
         isOpen={previewModalOpen}
@@ -442,7 +677,7 @@ export function App() {
       <DoctorChatModal
         doctor={activeChatDoctor}
         activeReport={activeReport}
-        userName={user.name}
+        userName={patientUser.name}
         isOpen={chatModalOpen}
         onClose={() => setChatModalOpen(false)}
         onStartVideo={handleOpenVideo}
@@ -454,7 +689,7 @@ export function App() {
         doctor={activeVideoDoctor}
         activeReport={activeReport}
         parameters={parameters}
-        userName={user.name}
+        userName={patientUser.name}
         isOpen={videoModalOpen}
         onClose={() => setVideoModalOpen(false)}
       />
@@ -477,11 +712,12 @@ export function App() {
         onConsultDoctor={handleConsultDoctorFromParam}
       />
 
-      {/* 7. Google Sign-In & Limited Access Permission Modal */}
+      {/* 7. Google Sign-In Modal (Dual Role Support: Patient vs Doctor) */}
       <GoogleSignInModal
         isOpen={googleModalOpen}
         onClose={() => setGoogleModalOpen(false)}
         onSignInSuccess={handleSignInSuccess}
+        role={googleModalRole}
       />
     </div>
   );

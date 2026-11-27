@@ -118,3 +118,24 @@ export interface PatientTriageAlert {
   consultStatus: 'pending_review' | 'advice_sent' | 'rx_issued';
   lastUpdated: string;
 }
+
+export interface PortalNotification {
+  id: string;
+  recipientRole: 'patient' | 'doctor';
+  title: string;
+  desc: string;
+  time: string;
+  type: 'doctor' | 'alert' | 'report' | 'rx' | 'advice';
+  unread: boolean;
+  actionTab?: 'dashboard' | 'records' | 'doctor-dashboard' | 'doctors';
+  patientId?: string;
+  doctorId?: string;
+  senderName?: string;
+  meta?: {
+    rxNumber?: string;
+    adviceTitle?: string;
+    reportName?: string;
+    biomarkerName?: string;
+  };
+}
+
