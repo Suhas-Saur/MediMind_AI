@@ -6,6 +6,7 @@ import { HealthRecordsView } from './pages/HealthRecordsView';
 import { AnalyticsView } from './pages/AnalyticsView';
 import { DoctorConsultationView } from './pages/DoctorConsultationView';
 import { UserProfileView } from './pages/UserProfileView';
+import { DoctorDashboardView } from './pages/DoctorDashboardView';
 
 import { ExtractionReviewModal } from './components/ExtractionReviewModal';
 import { ReportViewerModal } from './components/ReportViewerModal';
@@ -29,11 +30,75 @@ import {
 } from './services/healthAnalysis';
 import { ExtractedReportResult } from './services/reportExtraction';
 import { HealthParameter, HealthReport, UserProfile } from './types/health';
-import { Doctor, Appointment } from './types/doctor';
+import { Doctor, Appointment, Prescription, DoctorAdvice } from './types/doctor';
+
+// Initial e-Prescriptions for Clinical Workflow Demo
+const initialPrescriptions: Prescription[] = [
+  {
+    id: 'rx_demo_1',
+    rxNumber: 'RX-MM-749201',
+    patientId: 'curr_patient',
+    patientName: 'Suhas S.',
+    patientEmail: 'suhas.99015@gmail.com',
+    patientAge: 38,
+    patientGender: 'Male',
+    doctorId: 'doc_khan',
+    doctorName: 'Dr. Ayesha Khan',
+    doctorTitle: 'MD, FACC',
+    doctorSpecialization: 'Cardiologist & Preventative Medicine',
+    doctorHospital: 'Apex Heart & Vascular Institute',
+    doctorLicenseNo: 'MCI-REG-2012-9841',
+    doctorSignatureDate: 'Nov 27, 2026',
+    diagnosis: 'Severe Vitamin D Deficiency (E55.9) & Stage 1 Systolic Hypertension (I10)',
+    clinicalNotes: 'Take Vitamin D3 with a fat-containing meal for maximum intestinal absorption. Log resting blood pressure twice weekly.',
+    items: [
+      {
+        id: 'med_init_1',
+        medicineName: 'Cholecalciferol (Vitamin D3)',
+        dosage: '60,000 IU',
+        form: 'Capsule',
+        frequency: 'Once weekly on Sundays',
+        duration: '8 Weeks',
+        instructions: 'Take with warm milk or after main meal',
+      },
+      {
+        id: 'med_init_2',
+        medicineName: 'Methylcobalamin (Active B12)',
+        dosage: '1,500 mcg',
+        form: 'Tablet',
+        frequency: 'Once daily after breakfast',
+        duration: '30 Days',
+        instructions: 'Sublingual tablet, dissolve under tongue',
+      },
+    ],
+    refillCount: 1,
+    createdAt: new Date().toISOString(),
+  },
+];
+
+const initialDoctorAdvices: DoctorAdvice[] = [
+  {
+    id: 'adv_demo_1',
+    patientId: 'curr_patient',
+    patientName: 'Suhas S.',
+    doctorId: 'doc_khan',
+    doctorName: 'Dr. Ayesha Khan',
+    doctorTitle: 'MD, FACC',
+    doctorSpecialization: 'Cardiologist & Preventative Medicine',
+    category: 'supplementation',
+    title: 'Vitamin D3 60,000 IU Repletion & Cardiometabolic Plan',
+    adviceText: 'Due to severe Vitamin D depletion (7.9 ng/mL) and borderline glycemic markers (HbA1c 5.8%), please follow the 8-week weekly 60,000 IU regimen. Pair this with 30-minute daily Zone 2 brisk walks post-dinner to enhance cellular glucose uptake. Re-check 25-OH Vitamin D in 8 weeks.',
+    urgency: 'high',
+    followUpWeeks: 8,
+    createdAt: new Date().toISOString(),
+  },
+];
 
 export function App() {
-  // Navigation State
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile'>('dashboard');
+  // Navigation State & Role Switching (Patient vs Doctor)
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'records' | 'analytics' | 'doctors' | 'profile' | 'doctor-dashboard'>('dashboard');
+  const [userRole, setUserRole] = useState<'patient' | 'doctor'>('patient');
+  const [activeDoctorId, setActiveDoctorId] = useState<string>('doc_khan');
 
   // Application Data State - Defaults to clean empty state before user upload
   const [user, setUser] = useState<UserProfile>(() => {
@@ -51,11 +116,14 @@ export function App() {
     } catch {}
     return defaultUserProfile;
   });
+
   const [reports, setReports] = useState<HealthReport[]>([]);
   const [activeReportId, setActiveReportId] = useState<string | null>(null);
   const [parameters, setParameters] = useState<HealthParameter[]>([]);
   const [doctors] = useState<Doctor[]>(demoDoctors);
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>(initialPrescriptions);
+  const [doctorAdvices, setDoctorAdvices] = useState<DoctorAdvice[]>(initialDoctorAdvices);
 
   // Modals State
   const [extractionModalOpen, setExtractionModalOpen] = useState(false);
@@ -77,6 +145,22 @@ export function App() {
   const [selectedParamForDetail, setSelectedParamForDetail] = useState<HealthParameter | null>(null);
 
   const [googleModalOpen, setGoogleModalOpen] = useState(false);
+
+  // Active doctor
+  const activeDoctor = useMemo(
+    () => doctors.find((d) => d.id === activeDoctorId) || doctors[0],
+    [doctors, activeDoctorId]
+  );
+
+  // Role Switcher Handler
+  const handleSwitchRole = (newRole: 'patient' | 'doctor') => {
+    setUserRole(newRole);
+    if (newRole === 'doctor') {
+      setActiveTab('doctor-dashboard');
+    } else {
+      setActiveTab('dashboard');
+    }
+  };
 
   // Google Sign-In handlers
   const handleSignInSuccess = (googleUser: UserProfile) => {
@@ -194,18 +278,30 @@ export function App() {
   };
 
   const handleConsultDoctorFromParam = (param: HealthParameter) => {
-    // If it's a cardiology parameter -> Dr. Khan, diabetes -> Dr. Mehta, etc.
     const isEndo = param.category === 'vitamins' || param.category === 'blood_sugar';
     const chosenDoc = isEndo ? doctors[1] || doctors[0] : doctors[0];
     handleOpenDoctorChat(chosenDoc);
   };
 
+  // Prescription & Advice handlers
+  const handleIssuePrescription = (newPrescription: Prescription) => {
+    setPrescriptions((prev) => [newPrescription, ...prev]);
+  };
+
+  const handleSendAdvice = (newAdvice: DoctorAdvice) => {
+    setDoctorAdvices((prev) => [newAdvice, ...prev]);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-8 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
-      {/* Interactive Top Navigation Bar */}
+      {/* Interactive Top Navigation Bar (With Patient/Doctor Switcher) */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        userRole={userRole}
+        onSwitchRole={handleSwitchRole}
+        activeDoctorName={activeDoctor.name}
+        activeDoctorTitle={activeDoctor.title}
         user={user}
         metrics={metrics}
         parameters={parameters}
@@ -217,78 +313,107 @@ export function App() {
 
       {/* Main View Display */}
       <main className="flex-1">
-        {activeTab === 'dashboard' && (
-          <DashboardView
-            reports={reports}
-            activeReportId={activeReportId}
-            parameters={parameters}
-            metrics={metrics}
-            risks={risks}
-            recommendations={recommendations}
+        {/* DOCTOR PORTAL DASHBOARD */}
+        {userRole === 'doctor' || activeTab === 'doctor-dashboard' ? (
+          <DoctorDashboardView
             doctors={doctors}
-            userName={user.name}
-            onSelectReport={handleSelectReport}
-            onReportExtracted={handleReportExtracted}
-            onPreviewReport={handlePreviewReport}
-            onDeleteReport={handleDeleteReport}
-            onAddOrUpdateParameters={handleAddOrUpdateParameters}
-            onClickParameterDetails={handleClickParameterDetails}
-            onOpenDoctorChat={handleOpenDoctorChat}
-            onOpenVideo={handleOpenVideo}
-            onOpenBooking={handleOpenBooking}
-            onLoadDemoReport={handleLoadDemoReport}
-            onClearDashboard={handleClearDashboard}
-          />
-        )}
-
-        {activeTab === 'records' && (
-          <HealthRecordsView
-            reports={reports}
-            parameters={parameters}
-            user={user}
-            metrics={metrics}
-            risks={risks}
-            activeReportId={activeReportId || undefined}
-            onPreviewReport={handlePreviewReport}
-            onDeleteReport={handleDeleteReport}
-            onSelectReport={handleSelectReport}
-          />
-        )}
-
-        {activeTab === 'analytics' && (
-          <AnalyticsView
+            activeDoctorId={activeDoctorId}
+            onSelectDoctor={setActiveDoctorId}
+            currentUser={user}
             parameters={parameters}
             reports={reports}
             metrics={metrics}
+            prescriptions={prescriptions}
+            doctorAdvices={doctorAdvices}
+            onIssuePrescription={handleIssuePrescription}
+            onSendAdvice={handleSendAdvice}
+            onSwitchToPatientView={() => handleSwitchRole('patient')}
           />
-        )}
+        ) : (
+          /* PATIENT PORTAL VIEWS */
+          <>
+            {activeTab === 'dashboard' && (
+              <DashboardView
+                reports={reports}
+                activeReportId={activeReportId}
+                parameters={parameters}
+                metrics={metrics}
+                risks={risks}
+                recommendations={recommendations}
+                doctors={doctors}
+                userName={user.name}
+                onSelectReport={handleSelectReport}
+                onReportExtracted={handleReportExtracted}
+                onPreviewReport={handlePreviewReport}
+                onDeleteReport={handleDeleteReport}
+                onAddOrUpdateParameters={handleAddOrUpdateParameters}
+                onClickParameterDetails={handleClickParameterDetails}
+                onOpenDoctorChat={handleOpenDoctorChat}
+                onOpenVideo={handleOpenVideo}
+                onOpenBooking={handleOpenBooking}
+                onLoadDemoReport={handleLoadDemoReport}
+                onClearDashboard={handleClearDashboard}
+              />
+            )}
 
-        {activeTab === 'doctors' && (
-          <DoctorConsultationView
-            doctors={doctors}
-            appointments={appointments}
-            onOpenDoctorChat={handleOpenDoctorChat}
-            onOpenVideo={handleOpenVideo}
-            onOpenBooking={handleOpenBooking}
-          />
-        )}
+            {activeTab === 'records' && (
+              <HealthRecordsView
+                reports={reports}
+                parameters={parameters}
+                user={user}
+                metrics={metrics}
+                risks={risks}
+                prescriptions={prescriptions}
+                doctorAdvices={doctorAdvices}
+                activeReportId={activeReportId || undefined}
+                onPreviewReport={handlePreviewReport}
+                onDeleteReport={handleDeleteReport}
+                onSelectReport={handleSelectReport}
+              />
+            )}
 
-        {activeTab === 'profile' && (
-          <UserProfileView
-            user={user}
-            reports={reports}
-            appointments={appointments}
-            onUpdateUser={setUser}
-            onOpenGoogleSignIn={() => setGoogleModalOpen(true)}
-            onSignOut={handleSignOut}
-          />
+            {activeTab === 'analytics' && (
+              <AnalyticsView
+                parameters={parameters}
+                reports={reports}
+                metrics={metrics}
+              />
+            )}
+
+            {activeTab === 'doctors' && (
+              <DoctorConsultationView
+                doctors={doctors}
+                appointments={appointments}
+                onOpenDoctorChat={handleOpenDoctorChat}
+                onOpenVideo={handleOpenVideo}
+                onOpenBooking={handleOpenBooking}
+              />
+            )}
+
+            {activeTab === 'profile' && (
+              <UserProfileView
+                user={user}
+                reports={reports}
+                appointments={appointments}
+                onUpdateUser={setUser}
+                onOpenGoogleSignIn={() => setGoogleModalOpen(true)}
+                onSignOut={handleSignOut}
+              />
+            )}
+          </>
         )}
       </main>
 
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        activeTab={activeTab === 'doctor-dashboard' ? 'doctors' : activeTab}
+        setActiveTab={(t) => {
+          if (userRole === 'doctor') {
+            setActiveTab('doctor-dashboard');
+          } else {
+            setActiveTab(t);
+          }
+        }}
       />
 
       {/* ======================================================== */}
@@ -317,14 +442,14 @@ export function App() {
       <DoctorChatModal
         doctor={activeChatDoctor}
         activeReport={activeReport}
-        isOpen={chatModalOpen}
         userName={user.name}
+        isOpen={chatModalOpen}
         onClose={() => setChatModalOpen(false)}
         onStartVideo={handleOpenVideo}
         onOpenBooking={handleOpenBooking}
       />
 
-      {/* 4. Live Video Consultation Simulation Modal */}
+      {/* 4. Telehealth Video Consultation Modal */}
       <VideoConsultationModal
         doctor={activeVideoDoctor}
         activeReport={activeReport}
@@ -334,7 +459,7 @@ export function App() {
         onClose={() => setVideoModalOpen(false)}
       />
 
-      {/* 5. Telehealth Booking & Appointment Scheduler Modal */}
+      {/* 5. Appointment Scheduler Modal */}
       <AppointmentSchedulerModal
         doctors={doctors}
         selectedDoctor={activeBookingDoctor}
@@ -344,7 +469,7 @@ export function App() {
         onBookAppointment={handleBookAppointment}
       />
 
-      {/* 6. Parameter Clinical Drilldown Details Modal */}
+      {/* 6. Parameter Detail Modal */}
       <ParameterDetailModal
         parameter={selectedParamForDetail}
         isOpen={paramDetailModalOpen}
@@ -352,7 +477,7 @@ export function App() {
         onConsultDoctor={handleConsultDoctorFromParam}
       />
 
-      {/* 7. Google Sign-In Authentication Modal */}
+      {/* 7. Google Sign-In & Limited Access Permission Modal */}
       <GoogleSignInModal
         isOpen={googleModalOpen}
         onClose={() => setGoogleModalOpen(false)}
